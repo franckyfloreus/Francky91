@@ -1,137 +1,20 @@
-<!DOCTYPE html>
-<html lang="ht">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Francky92 - Transaction Natcash</title>
-<style>
-body{font-family:sans-serif;text-align:center;padding:20px;background:#fff7ed;margin:0}
-h1{color:#ea580c;margin:10px 0 0} p{color:#444}
-.box{background:#fff;padding:20px;border-radius:12px;max-width:430px;margin:15px auto;box-shadow:0 2px 10px rgba(0,0,0,.1);text-align:left}
-input,select{width:94%;padding:12px;margin:7px 0;border-radius:8px;border:1px solid #ddd;font-size:15px}
-button{background:#ea580c;color:#fff;border:none;padding:12px;border-radius:8px;width:100%;font-size:16px;margin-top:8px;cursor:pointer}
-button.ghost{background:#fff;color:#ea580c;border:1px solid #ea580c}
-.small{font-size:13px;color:#666} .ok{color:green}
-table{width:100%;border-collapse:collapse;font-size:13px} td,th{border:1px solid #eee;padding:6px;text-align:left}
-.hidden{display:none}
-</style>
-</head>
-<body>
-<h1>Francky92</h1>
-<p>Transaction Natcash - Haiti / Sendomeng</p>
-
-<div id="page-login" class="box">
-<h3>Konekte</h3>
-<input id="login-num" placeholder="Nimewo kont / Telefòn" />
-<input id="login-code" placeholder="Kòd" type="password" />
-<button onclick="login()">Konekte</button>
-<button class="ghost" onclick="show('page-signup')">Kreye kont mwen</button>
-<p class="small">Tout moun ka kreye kont li. Admin konfime apre.</p>
-<p id="login-msg" class="small"></p>
-</div>
-
-<div id="page-signup" class="box hidden">
-<h3>Kreye kont</h3>
-<input id="su-name" placeholder="Non konplè" />
-<input id="su-num" placeholder="Nimewo telefòn" />
-<input id="su-code" placeholder="Chwazi yon kòd" type="password" />
-<button onclick="signup()">Kreye kont mwen</button>
-<button class="ghost" onclick="show('page-login')">Retounen nan Konekte</button>
-<p id="su-msg" class="small"></p>
-</div>
-
-<div id="page-client" class="box hidden">
-<h3 id="client-title">Kliyan</h3>
-<p>Balans ou: <b id="client-bal">0</b> Goud</p>
-<p class="small" id="client-status"></p>
-<h4>Voye / Pataje balans</h4>
-<input id="tr-to" placeholder="Nimewo moun k ap resevwa a" />
-<input id="tr-amt" type="number" placeholder="Montan (Goud)" />
-<p class="small" id="fee-preview">Frè: - | Total pou peye: -</p>
-<button onclick="doTransfer()">Voye</button>
-<h4>Frè Natcash - Transfè P2P</h4>
-<table><tr><th>Tranch</th><th>Frè Transfè</th><th>Frè Retrè</th></tr>
-<tr><td>20 - 99</td><td>Free</td><td>6</td></tr>
-<tr><td>100 - 249</td><td>Free</td><td>12</td></tr>
-<tr><td>250 - 499</td><td>Free</td><td>15</td></tr>
-<tr><td>500 - 999</td><td>6</td><td>28</td></tr>
-<tr><td>1,000 - 1,999</td><td>18</td><td>46</td></tr>
-<tr><td>2,000 - 3,999</td><td>25</td><td>81</td></tr>
-<tr><td>4,000 - 7,999</td><td>35</td><td>130</td></tr>
-<tr><td>8,000 - 11,999</td><td>54</td><td>248</td></tr>
-<tr><td>12,000 - 19,999</td><td>63</td><td>342</td></tr>
-<tr><td>20,000 - 40,000</td><td>68</td><td>576</td></tr>
-<tr><td>40,000 - 59,999</td><td>90</td><td>945</td></tr>
-<tr><td>60,000 - 74,999</td><td>108</td><td>1260</td></tr>
-<tr><td>75,000 - 99,999</td><td>115</td><td>1440</td></tr>
-</table>
-<p class="small">Depo: 0.00 pou tout tranch.</p>
-<button class="ghost" onclick="logout()">Dekonekte</button>
-<p id="client-msg" class="small"></p>
-</div>
-
-<div id="page-admin" class="box hidden">
-<h3>Admin - Francky92</h3>
-<p>Se ou sèlman ki ka rechaje kont moun.</p>
-<h4>Kont ki ap tann konfimasyon</h4>
-<div id="pending-list"></div>
-<h4>Rechaje yon kont</h4>
-<input id="re-num" placeholder="Nimewo kont kliyan an" />
-<input id="re-amt" type="number" placeholder="Montan pou rechaje (Goud)" />
-<button onclick="recharge()">Rechaje</button>
-<h4>Tout kliyan</h4>
-<div id="all-list"></div>
-<button class="ghost" onclick="logout()">Dekonekte</button>
-<p id="admin-msg" class="small"></p>
-</div>
-
-<script>
-let DB = JSON.parse(localStorage.getItem('francky92_db')||'{"users":[]}');
-function save(){ localStorage.setItem('francky92_db', JSON.stringify(DB)); }
-function show(id){ ['page-login','page-signup','page-client','page-admin'].forEach(x=>document.getElementById(x).classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); }
-function feeFor(amt){
- if(amt<500) return 0;
- if(amt<1000) return 6; if(amt<2000) return 18; if(amt<4000) return 25;
- if(amt<8000) return 35; if(amt<12000) return 54; if(amt<20000) return 63;
- if(amt<=40000) return 68; if(amt<60000) return 90; if(amt<75000) return 108;
- return 115;
+function renderAdmin(){
+ let pend=DB.users.filter(u=>u.status==='pending');
+ document.getElementById('pending-list').innerHTML = pend.length? pend.map(u=>'<p>'+u.name+' - '+u.num+' <button onclick="confirmUser(\''+u.num+'\')">Konfime</button></p>').join('') : '<p class="small">Pa gen kont k ap tann.</p>';
+ document.getElementById('all-list').innerHTML = DB.users.map(u=>'<p>'+u.name+' - '+u.num+' | Balans: '+u.bal+' | '+u.status+'</p>').join('') || '<p class="small">Pa gen kliyan ankò.</p>';
 }
-document.getElementById('tr-amt').addEventListener('input', e=>{
- let a=parseFloat(e.target.value||0); let f=feeFor(a);
- document.getElementById('fee-preview').textContent='Frè: '+f+' Goud | Total pou peye: '+(a+f)+' Goud';
-});
-function signup(){
- let name=document.getElementById('su-name').value.trim();
- let num=document.getElementById('su-num').value.trim();
- let code=document.getElementById('su-code').value.trim();
- if(!name||!num||!code){ document.getElementById('su-msg').textContent='Ranpli tout chan yo.'; return; }
- if(DB.users.find(u=>u.num===num)){ document.getElementById('su-msg').textContent='Nimewo sa a deja gen yon kont.'; return; }
- DB.users.push({name,num,code,bal:0,status:'pending'}); save();
- document.getElementById('su-msg').innerHTML='<span class="ok">Kont ou kreye! Tann admin konfime l pou w ka konekte.</span>';
+function confirmUser(num){
+ let u=DB.users.find(x=>x.num===num); if(u){ u.status='active'; save(); renderAdmin(); document.getElementById('admin-msg').textContent='Ou konfime '+u.name+'.'; }
 }
-let current=null;
-function login(){
- let num=document.getElementById('login-num').value.trim();
- let code=document.getElementById('login-code').value.trim();
- if(num==='Ronald' && code==='ADMIN123'){ show('page-admin'); renderAdmin(); return; }
- let u=DB.users.find(x=>x.num===num && x.code===code);
- if(!u){ document.getElementById('login-msg').textContent='Nimewo oswa kòd pa bon.'; return; }
- if(u.status!=='active'){ document.getElementById('login-msg').textContent='Kont ou poko konfime pa admin. Tann ti kras.'; return; }
- current=u; show('page-client'); renderClient();
+function recharge(){
+ let num=document.getElementById('re-num').value.trim();
+ let amt=parseFloat(document.getElementById('re-amt').value||0);
+ let u=DB.users.find(x=>x.num===num);
+ if(!u||!amt){ document.getElementById('admin-msg').textContent='Mete bon nimewo ak montan.'; return; }
+ u.bal += amt; save(); renderAdmin();
+ document.getElementById('admin-msg').innerHTML='<span class="ok">Ou rechaje '+amt+' Goud pou '+u.name+'. Nouvo balans: '+u.bal+'</span>';
 }
-function renderClient(){
- document.getElementById('client-title').textContent='Bonjou, '+current.name;
- document.getElementById('client-bal').textContent=current.bal;
- document.getElementById('client-status').textContent='Kont: '+current.num+' - Aktif';
-}
-function doTransfer(){
- let to=document.getElementById('tr-to').value.trim();
- let amt=parseFloat(document.getElementById('tr-amt').value||0);
- if(!to||!amt||amt<=0){ document.getElementById('client-msg').textContent='Mete nimewo ak montan.'; return; }
- let fee=feeFor(amt); let total=amt+fee;
- let dest=DB.users.find(x=>x.num===to && x.status==='active');
- if(!dest){ document.getElementById('client-msg').textContent='Moun sa a pa gen kont aktif.'; return; }
- if(current.bal < total){ document.getElementById('client-msg').textContent='Balans ou pa ase. Ou bezwen '+total+' Goud (montan + frè '+fee+').'; return; }
- current.bal -= total; dest.bal += amt; save();
- let idx=DB.users.findIndex(x=>x.num===current.num); DB.users[idx]=current; save();
- renderClient(); document.getElementById('client-msg').innerHTML='<span class="ok">Ou voye '+amt+' Goud bay '+dest.name+'. Frè
+function logout(){ current=null; show('page-login'); }
+</script>
+</body>
+</html>
