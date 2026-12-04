@@ -1,48 +1,189 @@
 <!DOCTYPE html>
 <html lang="ht">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Francky92 - Transaction Natcash</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Espas Kliyan - Francky92</title>
   <style>
-    body { font-family: sans-serif; text-align: center; padding: 40px; background: #fff7ed; }
-    h1 { color: #ea580c; }
-    .box { background: white; padding: 20px; border-radius: 12px; max-width: 400px; margin: 0 auto; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-    input { width: 90%; padding: 12px; margin: 8px 0; border-radius: 8px; border: 1px solid #ddd; }
-    button { background: #ea580c; color: white; border: none; padding: 12px 20px; border-radius: 8px; width: 95%; font-size: 16px; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .card {
+      background: #ffffff;
+      color: #1e293b;
+      width: 100%;
+      max-width: 400px;
+      padding: 30px;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    h2 { margin-top: 0; text-align: center; color: #0f172a; }
+    .tabs { display: flex; margin-bottom: 20px; border-bottom: 2px solid #e2e8f0; }
+    .tab {
+      flex: 1; text-align: center; padding: 10px; cursor: pointer;
+      font-weight: bold; color: #64748b;
+    }
+    .tab.active { color: #2563eb; border-bottom: 3px solid #2563eb; }
+    .form-group { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 5px; font-size: 14px; font-weight: 600; }
+    input {
+      width: 100%; padding: 12px; border: 1px solid #cbd5e1;
+      border-radius: 8px; font-size: 15px;
+    }
+    button {
+      width: 100%; padding: 12px; background: #2563eb; color: #fff;
+      border: none; border-radius: 8px; font-size: 16px; font-weight: bold;
+      cursor: pointer; margin-top: 10px;
+    }
+    button:hover { background: #1d4ed8; }
+    .msg { text-align: center; margin-top: 15px; font-size: 14px; font-weight: 600; }
+    .error { color: #dc2626; }
+    .success { color: #16a34a; }
+    .hidden { display: none; }
+    .logout-btn { background: #dc2626; margin-top: 20px; }
+    .logout-btn:hover { background: #b91c1c; }
   </style>
 </head>
 <body>
-  <h1>Francky92</h1>
-  <p>Transaction Natcash - Haiti / Sendomeng</p>
-  <div class="box">
-    <h3>Konekte</h3>
-    <input placeholder="Nimewo kont" />
-    <input placeholder="Kod" type="password" />
-    <button>Konekte</button>
-    <p style="font-size:13px; color:#666;">App la mache - Netlify deplwaye l.</p>
-    <button style="background:white;color:#ea580c;border:1px solid #ea580c;margin-top:8px;" onclick="location.href='#signup'">Kreye kont mwen</button>
-    <div id="signup" style="margin-top:20px;">
-    <h3>Kreye kont</h3>
-    <input id="su-name" placeholder="Non konplè" />
-    <input id="su-num" placeholder="Nimewo telefòn" />
-    <input id="su-code" placeholder="Chwazi yon kòd" type="password" />
-    <button onclick="signup()">Kreye kont mwen</button>
-    <p id="su-msg" style="font-size:13px;color:#666;"></p>
+
+  <!-- Bwat Koneksyon / Enskripsyon -->
+  <div class="card" id="auth-box">
+    <div class="tabs">
+      <div class="tab active" id="tab-login" onclick="switchTab('login')">Konekte</div>
+      <div class="tab" id="tab-register" onclick="switchTab('register')">Kreye Kont</div>
     </div>
+
+    <!-- Fòm Konekte -->
+    <form id="login-form" onsubmit="handleLogin(event)">
+      <h2>Byenvini!</h2>
+      <div class="form-group">
+        <label>Imèl</label>
+        <input type="email" id="login-email" placeholder="egzanp@gmail.com" required>
+      </div>
+      <div class="form-group">
+        <label>Modpas</label>
+        <input type="password" id="login-pass" placeholder="••••••••" required>
+      </div>
+      <button type="submit">Antre sou kont mwen</button>
+    </form>
+
+    <!-- Fòm Kreye Kont -->
+    <form id="register-form" class="hidden" onsubmit="handleRegister(event)">
+      <h2>Kreye yon Kont</h2>
+      <div class="form-group">
+        <label>Non Konplè</label>
+        <input type="text" id="reg-name" placeholder="Jean Baptiste" required>
+      </div>
+      <div class="form-group">
+        <label>Imèl</label>
+        <input type="email" id="reg-email" placeholder="egzanp@gmail.com" required>
+      </div>
+      <div class="form-group">
+        <label>Modpas</label>
+        <input type="password" id="reg-pass" placeholder="Chwazi yon modpas" required minlength="6">
+      </div>
+      <button type="submit">Enskri kounye a</button>
+    </form>
+
+    <div id="message" class="msg"></div>
   </div>
-<script>
-function signup(){
-let n=document.getElementById('su-name').value;
-let num=document.getElementById('su-num').value;
-let c=document.getElementById('su-code').value;
-if(!n||!num||!c){document.getElementById('su-msg').textContent='Ranpli tout chan yo.';return;}
-let users=JSON.parse(localStorage.getItem('francky92_db')||'[]');
-if(users.find(u=>u.num===num)){document.getElementById('su-msg').textContent='Nimewo sa a deja gen yon kont.';return;}
-users.push({name:n,num:num,code:c,bal:0,status:'pending'});
-localStorage.setItem('francky92_db',JSON.stringify(users));
-document.getElementById('su-msg').textContent='Kont ou kreye! Tann admin konfime l.';
-}
-</script>
+
+  <!-- Tablo Kliyan (Lè li konekte) -->
+  <div class="card hidden" id="dashboard-box">
+    <h2 id="welcome-user">Bonjou!</h2>
+    <p style="text-align:center; color:#475569;">Ou konekte sou espas kliyan ou an avèk siksè.</p>
+    <div style="background:#f1f5f9; padding:15px; border-radius:8px; margin-top:15px;">
+      <p style="margin:5px 0;"><strong>Imèl:</strong> <span id="user-email-display"></span></p>
+      <p style="margin:5px 0;"><strong>Estati kont:</strong> Aktif ✅</p>
+    </div>
+    <button class="logout-btn" onclick="logout()">Dekonekte</button>
+  </div>
+
+  <script>
+    function switchTab(tab) {
+      document.getElementById('message').textContent = '';
+      if (tab === 'login') {
+        document.getElementById('login-form').classList.remove('hidden');
+        document.getElementById('register-form').classList.add('hidden');
+        document.getElementById('tab-login').classList.add('active');
+        document.getElementById('tab-register').classList.remove('active');
+      } else {
+        document.getElementById('login-form').classList.add('hidden');
+        document.getElementById('register-form').classList.remove('hidden');
+        document.getElementById('tab-login').classList.remove('active');
+        document.getElementById('tab-register').classList.add('active');
+      }
+    }
+
+    function showMessage(text, isError = true) {
+      const msg = document.getElementById('message');
+      msg.textContent = text;
+      msg.className = 'msg ' + (isError ? 'error' : 'success');
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const pass = document.getElementById('reg-pass').value;
+
+      let users = JSON.parse(localStorage.getItem('francky_users')) || [];
+      if (users.find(u => u.email === email)) {
+        showMessage('Imèl sa a gen yon kont deja!');
+        return;
+      }
+
+      users.push({ name, email, pass });
+      localStorage.setItem('francky_users', JSON.stringify(users));
+      showMessage('Kont lan kreye avèk siksè! Ou ka konekte kounye a.', false);
+      setTimeout(() => switchTab('login'), 1500);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const pass = document.getElementById('login-pass').value;
+
+      let users = JSON.parse(localStorage.getItem('francky_users')) || [];
+      const user = users.find(u => u.email === email && u.pass === pass);
+
+      if (!user) {
+        showMessage('Imèl oswa modpas la pa kòrèk.');
+        return;
+      }
+
+      localStorage.setItem('francky_current_user', JSON.stringify(user));
+      showDashboard(user);
+    }
+
+    function showDashboard(user) {
+      document.getElementById('auth-box').classList.add('hidden');
+      document.getElementById('dashboard-box').classList.remove('hidden');
+      document.getElementById('welcome-user').textContent = 'Bonjou, ' + user.name + '!';
+      document.getElementById('user-email-display').textContent = user.email;
+    }
+
+    function logout() {
+      localStorage.removeItem('francky_current_user');
+      document.getElementById('dashboard-box').classList.add('hidden');
+      document.getElementById('auth-box').classList.remove('hidden');
+      document.getElementById('login-form').reset();
+    }
+
+    // Verifye si kliyan an te deja konekte
+    window.onload = () => {
+      const savedUser = JSON.parse(localStorage.getItem('francky_current_user'));
+      if (savedUser) showDashboard(savedUser);
+    };
+  </script>
 </body>
-</html>
+  </html>
+  
