@@ -1,20 +1,26 @@
-function renderAdmin(){
- let pend=DB.users.filter(u=>u.status==='pending');
- document.getElementById('pending-list').innerHTML = pend.length? pend.map(u=>'<p>'+u.name+' - '+u.num+' <button onclick="confirmUser(\''+u.num+'\')">Konfime</button></p>').join('') : '<p class="small">Pa gen kont k ap tann.</p>';
- document.getElementById('all-list').innerHTML = DB.users.map(u=>'<p>'+u.name+' - '+u.num+' | Balans: '+u.bal+' | '+u.status+'</p>').join('') || '<p class="small">Pa gen kliyan ankò.</p>';
-}
-function confirmUser(num){
- let u=DB.users.find(x=>x.num===num); if(u){ u.status='active'; save(); renderAdmin(); document.getElementById('admin-msg').textContent='Ou konfime '+u.name+'.'; }
-}
-function recharge(){
- let num=document.getElementById('re-num').value.trim();
- let amt=parseFloat(document.getElementById('re-amt').value||0);
- let u=DB.users.find(x=>x.num===num);
- if(!u||!amt){ document.getElementById('admin-msg').textContent='Mete bon nimewo ak montan.'; return; }
- u.bal += amt; save(); renderAdmin();
- document.getElementById('admin-msg').innerHTML='<span class="ok">Ou rechaje '+amt+' Goud pou '+u.name+'. Nouvo balans: '+u.bal+'</span>';
-}
-function logout(){ current=null; show('page-login'); }
-</script>
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Francky92 - Transaction Natcash</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 40px; background: #fff7ed; }
+    h1 { color: #ea580c; }
+    .box { background: white; padding: 20px; border-radius: 12px; max-width: 400px; margin: 0 auto; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    input { width: 90%; padding: 12px; margin: 8px 0; border-radius: 8px; border: 1px solid #ddd; }
+    button { background: #ea580c; color: white; border: none; padding: 12px 20px; border-radius: 8px; width: 95%; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <h1>Francky92</h1>
+  <p>Transaction Natcash - Haiti / Sendomeng</p>
+  <div class="box">
+    <h3>Konekte</h3>
+    <input placeholder="Nimewo kont" />
+    <input placeholder="Kod" type="password" />
+    <button>Konekte</button>
+    <p style="font-size:13px; color:#666;">App la mache - Netlify deplwaye l.</p>
+  </div>
 </body>
 </html>
