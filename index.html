@@ -154,11 +154,10 @@
       <form id="admin-login-form" class="hidden" onsubmit="loginAdmin(event)">
         <div class="form-group">
           <label>Non Administratè</label>
-          <input type="text" id="admin-user" placeholder="Antre non admin" required>
+          <input type="text" id="admin-user" placeholder="Ronald" required>
         </div>
         <div class="form-group">
           <label>Modpas Sekrè Administratè</label>
-          <!-- Ti pwen pou nimewo a pa parèt -->
           <input type="password" id="admin-pass" placeholder="••••••••••••" required>
         </div>
         <button type="submit" class="btn-orange">Aksede Administrasyon</button>
@@ -186,7 +185,6 @@
         <button class="btn-orange" onclick="showClientAction('withdraw')">🏦 Mande Retrè</button>
       </div>
 
-      <!-- Fòm Transfere / Pataje -->
       <form id="client-transfer-form" class="hidden" onsubmit="clientTransfer(event)" style="background:#0f172a; padding:15px; border-radius:10px; margin-bottom:15px;">
         <h3>Transfere bay yon Kliyan</h3>
         <div class="form-group">
@@ -200,7 +198,6 @@
         <button type="submit" class="btn-green">Konfime Transfè a</button>
       </form>
 
-      <!-- Fòm Mande Retrè -->
       <form id="client-withdraw-form" class="hidden" onsubmit="clientWithdraw(event)" style="background:#0f172a; padding:15px; border-radius:10px; margin-bottom:15px;">
         <h3>Demann Retrè</h3>
         <div class="form-group">
@@ -231,17 +228,14 @@
         <div class="tab" id="atab-settings" onclick="switchAdminTab('settings')">Kont Admin</div>
       </div>
 
-      <!-- Onglè 1: Lis Kliyan, Rechaj/Depo, Bloke, Modifye -->
       <div id="admin-clients-panel">
         <div id="admin-clients-list">Chajman kliyan yo...</div>
       </div>
 
-      <!-- Onglè 2: Demann Retrè Kliyan yo -->
       <div id="admin-withdraws-panel" class="hidden">
         <div id="admin-withdraws-list">Pa gen demann retrè pou kounye a.</div>
       </div>
 
-      <!-- Onglè 3: Chanje Kont Administratè a -->
       <form id="admin-settings-panel" class="hidden" onsubmit="updateAdminAccount(event)">
         <h3>Chanje Enfòmasyon Kont Admin</h3>
         <div class="form-group">
@@ -280,16 +274,9 @@
   </div>
 
   <script>
-    // =========================================================================
-    // KONFIGIRASYON API BAZ DONE (METE LYEN FIREBASE OU LA POU ANYEN PA EFASE)
-    // =========================================================================
-    const FIREBASE_DB_URL = "METE_LYEN_FIREBASE_OU_LA"; 
-    // Egzanp: "https://francky92-default-rtdb.firebaseio.com"
-
-    // Kont Administratè pa defo (Ronald ak modpas ki gen 809419 ladan l)
+    const FIREBASE_DB_URL = "METE_LYEN_FIREBASE_OU_LA";
     const DEFAULT_ADMIN = { username: "Ronald", password: "809419" };
 
-    // Fonksyon API pou li ak ekri done san anyen pa janm efase
     async function dbGet(path) {
       if (FIREBASE_DB_URL.startsWith("http")) {
         const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`);
@@ -356,7 +343,6 @@
       return phone.replace(/[^0-9+]/g, "");
     }
 
-    // ================= ENSKRIPSYON KLIYAN =================
     async function registerClient(e) {
       e.preventDefault();
       const name = document.getElementById("reg-name").value.trim();
@@ -384,7 +370,6 @@
       switchAuthTab("login");
     }
 
-    // ================= KONEKSYON KLIYAN =================
     let currentClientPhone = null;
 
     async function loginClient(e) {
@@ -448,7 +433,6 @@
       if (action === "withdraw") document.getElementById("client-withdraw-form").classList.remove("hidden");
     }
 
-    // ================= KLIYAN PATAJE / TRANSFERE =================
     async function clientTransfer(e) {
       e.preventDefault();
       const targetPhone = sanitizeKey(document.getElementById("tr-target-phone").value.trim());
@@ -462,4 +446,27 @@
 
       if (!receiver) return showAlert("Kliyan sa a pa gen kont sou sistèm nan.");
       if (receiver.blocked) return showAlert("Kont moun w ap voye bay la bloke.");
-      if (sender.balance < amou
+      if (sender.balance < amount) return showAlert("Balans ou pa sifi pou fè transfè sa a.");
+
+      await dbPatch(`users/${sender.phone}`, { balance: Number(sender.balance) - amount });
+      await dbPatch(`users/${receiver.phone}`, { balance: Number(receiver.balance) + amount });
+
+      const txId = "TX_" + Date.now();
+      await dbSet(`transactions/${txId}`, {
+        type: "Transfè Kliyan",
+        from: sender.phone,
+        to: receiver.phone,
+        amount,
+        detail: `De ${sender.name} (${sender.phone}) bay ${receiver.name} (${receiver.phone})`,
+        date: new Date().toLocaleString()
+      });
+
+      document.getElementById("client-transfer-form").reset();
+      document.getElementById("client-transfer-form").classList.add("hidden");
+      showAlert("Transfè a fèt avèk siksè!", false);
+      loadClientDashboard();
+    }
+
+    async function clientWithdraw(e) {
+      e.preventDefault();
+      const amount = parseFloat(documen
