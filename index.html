@@ -33,169 +33,154 @@ button.big{width:100%;padding:14px;border:0;border-radius:10px;background:#f9731
 button.red{background:#dc2626}button.green{background:#16a34a}button.gray{background:#e5e7eb;color:#111}
 .row{display:flex;gap:8px}.row>*{flex:1}.item{border:1px solid #eee;border-radius:10px;padding:10px;margin-top:8px;background:#fffbeb}
 .small{font-size:13px;color:#555}.ok{color:#16a34a;font-weight:bold}.badge{background:#dcfce7;padding:3px 8px;border-radius:20px;font-size:12px}
-.hidden{display:none}.bigbal{font-size:32px;font-weight:bold}
+.hidden{display:none}.bigbal{font-size:32px;font-weight:bold}.bal2{font-size:20px;font-weight:bold;color:#ea580c}
+#camModal{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:99;padding:12px;text-align:center}
 </style></head>
 <body>
-<header><h1>FRANCKY92</h1><p>Transfè • Depo • Retrè • Tout bagay sove, pa efase</p></header>
+<header><h1>FRANCKY92</h1><p id="headerSub">Transfè • Depo • Retrè • Tout bagay sove, pa efase</p></header>
+
+<!-- ============ DEYÒ : SE SÈLMAN SA A MOUN KI POKO ANTRE WÈ ============ -->
+<div id="gate"><div class="wrap">
+<div class="card"><h2>FRANCKY92 - Antre / Kreye Kont</h2>
+<p class="small">Si ou pa antre, ou pa wè anyen sou sistèm nan. Depo, Retrè, Ajan, Otorize, SMS — tout rete ANDEDAN.</p>
+<div class="row"><button class="big" onclick="gateTab('login')">Mwen Gen Kont - Antre</button><button class="big green" onclick="gateTab('create')">Kreye Kont Mwen</button></div></div>
+<div id="gateLogin" class="card"><h2>🔐 Antre nan Paj Mwen</h2>
+<label>Nimewo Kont ou</label><input id="gAcc" placeholder="Ex: 123456">
+<label>PIN ou (4 chif)</label><input id="gPin" type="password" inputmode="numeric" placeholder="PIN ou">
+<button class="big" onclick="gateLogin()">Antre</button><p id="gateMsg" class="small"></p>
+<label>Kle Admin (admin sèlman)</label><input id="gAdminKey" type="password" placeholder="Kle Admin">
+<button class="big gray" onclick="gateAdmin()">Antre kòm Admin</button></div>
+<div id="gateCreate" class="card hidden"><h2>✍️ Kreye Kont Mwen</h2>
+<p class="small">Kreye kont ou pou kont ou. Se ou sèlman ki wè paj ou.</p>
+<label>Non ou</label><input id="gcName" placeholder="Non + Siyati">
+<label>Chwazi Nimewo Kont ou (nenpòt nimewo, nenpòt peyi)</label><input id="gcAcc" placeholder="Ex: 123456">
+<label>Chwazi PIN ou (4 chif - pa bay pèsonn li)</label><input id="gcPin" type="password" inputmode="numeric" placeholder="Ex: 1234">
+<label>Peyi ou</label><select id="gcCountry"><option value="Haiti">Haiti</option><option value="Rep. Dominikèn">Rep. Dominikèn</option><option value="USA">USA</option><option value="Lot Peyi">Lot Peyi</option></select>
+<label>Telefòn ou</label><input id="gcPhone" placeholder="Telefòn">
+<button class="big green" onclick="gateCreate()">Kreye Kont Mwen</button><p id="gateCreateMsg" class="small"></p></div>
+<div class="card"><p class="small">⚠️ Pa pataje PIN ou. Yon moun ki pa gen PIN ou pa ka wè paj ou.</p></div>
+</div></div>
+
+<!-- ============ ANDEDAN : SÈLMAN APRE MOUN NAN ANTRE ============ -->
+<div id="app" class="hidden">
 <nav>
-<button onclick="show('admin',this)" class="on">PAJ ADMIN</button>
+<button onclick="show('admin',this)" id="navAdmin" class="hidden">PAJ ADMIN</button>
 <button onclick="show('kliyan',this)">PAJ KLIYAN</button>
 <button onclick="show('otorize',this)">PAJ KLIYAN OTORIZE</button>
 <button onclick="show('transfert',this)">TRANSFÈ</button>
 <button onclick="show('retr',this)">RETRÈ</button>
 <button onclick="show('depo',this)">DEPO</button>
+<button onclick="show('sms',this)">SMS KI ANTRE</button>
+<button onclick="logoutApp()" style="background:#dc2626;color:#fff">SOTI</button>
 </nav>
 <div class="wrap">
-<!-- ADMIN -->
-<section id="admin">
-<div class="card"><h2>PAJ ADMIN ......tipwen</h2>
-<p class="small">Admin sèlman. Pa montre kòd la sou paj kliyan.</p>
+
+<section id="admin" class="hidden">
+<div class="card"><h2>PAJ ADMIN</h2><p class="small">Admin sèlman. Se kòd admin an sèlman ki ka antre.</p>
 <label>Kle Admin</label><input id="adminKey" type="password" placeholder="Mete kle w la">
-<button class="big" onclick="loginAdmin()">Antre Admin</button>
-<p id="adminMsg" class="small"></p></div>
+<button class="big" onclick="loginAdmin()">Antre Admin</button><p id="adminMsg" class="small"></p></div>
 <div id="adminZone" class="hidden">
-<div class="card"><div>Balans Total Admin</div><div class="bigbal" id="totalBal">0 Goud</div><div id="newSignal" class="ok"></div></div>
-<div class="card"><h2>Kreye / Recharge Kliyan</h2>
+<div class="card"><div>Balans Total Admin</div><div class="bigbal" id="totalBal">0 Goud</div><div class="bal2" id="totalBalPeso">0 Peso</div><div id="newSignal" class="ok"></div></div>
+<div class="card"><h2>Kreye / Recharge / Modifye Kliyan</h2>
 <label>Non Kliyan</label><input id="aName" placeholder="Ex: Ronald">
-<label>Nimewo Kont (ex: 123456)</label><input id="aAcc" inputmode="numeric" placeholder="123456">
-<label>Montan Recharge (Goud)</label><input id="aAmt" type="number" placeholder="0">
-<label>Tip</label><select id="aType"><option value="kliyan">Kliyan</option><option value="otorize">Kliyan Otorize</option></select>
-<button class="big" onclick="saveClient()">Sove Kliyan / Recharge</button>
+<label>Nimewo Kont (nenpòt nimewo, nenpòt peyi)</label><input id="aAcc" placeholder="Ex: 123456 / 8094191359">
+<label>PIN Kliyan an (4 chif)</label><input id="aPin" inputmode="numeric" placeholder="Ex: 1234">
+<label>Peyi</label><select id="aCountry"><option value="Haiti">Haiti</option><option value="Rep. Dominikèn">Rep. Dominikèn</option><option value="USA">USA</option><option value="Lot Peyi">Lot Peyi</option></select>
+<label>Montan Recharge Goud</label><input id="aAmt" type="number" placeholder="0">
+<label>Montan Recharge Peso</label><input id="aAmtPeso" type="number" placeholder="0">
+<label>Limit Transfè (Goud) - 0 = san limit</label><input id="aLimit" type="number" placeholder="0">
+<label>Tip</label><select id="aType"><option value="kliyan">Kliyan</option><option value="otorize">Kliyan Otorize</option><option value="ajan">Ajan</option></select>
+<button class="big" onclick="saveClient()">Sove / Modifye / Recharge Kliyan</button>
 <button class="big gray" onclick="exportData()">Ekspòte Backup (JSON)</button>
 <label>Enpòte Backup</label><input type="file" id="importFile" onchange="importData(event)"></div>
-<div class="card"><h2>Tout Kliyan yo</h2><div id="adminClients"></div></div>
+<div class="card"><h2>Tout Kliyan yo (Admin sèlman)</h2><div id="adminClients"></div></div>
 <div class="card"><h2>Tout Tranzaksyon yo</h2><div id="adminTx"></div></div>
 </div></section>
 
-<!-- KLIYAN -->
 <section id="kliyan" class="hidden">
-<div class="card"><h2>PAJ KLIYAN</h2>
-<label>Nimewo Kont ou</label><input id="cAcc" inputmode="numeric" placeholder="Ex: 123456">
-<button class="big" onclick="loginClient()">Wè Paj Mwen</button>
-<p class="small">Antre ak nimewo kont sèlman. Pa gen modpas.</p></div>
+<div class="card"><h2>PAJ KLIYAN</h2><p class="small">Paj ou sèlman. Yon lòt moun pa ka wè l san PIN ou.</p></div>
 <div id="clientZone" class="hidden">
-<div class="card"><div id="cHello"></div><div class="bigbal" id="cBal"></div><div id="cInfo" class="small"></div>
+<div class="card"><div id="cHello"></div><div class="bigbal" id="cBal"></div><div class="bal2" id="cBalPeso"></div><div id="cInfo" class="small"></div><div id="cLimit" class="small"></div>
 <div class="row"><button class="big" onclick="show('transfert',null)">Transfè</button><button class="big" onclick="show('depo',null)">Depo</button><button class="big red" onclick="show('retr',null)">Retrè</button></div></div>
 <div class="card"><h2>Istwa Mwen</h2><div id="cTx"></div></div>
-<div class="card"><h2>Nimewo Mwen Sove Yo</h2>
-<label>Non</label><input id="sName" placeholder="Non moun nan"><label>Telefòn</label><input id="sPhone" placeholder="Telefòn"><button class="big green" onclick="saveNumber()">Sove Nimewo</button><div id="savedList"></div></div>
+<div class="card"><h2>Nimewo Mwen Sove Yo</h2><label>Non</label><input id="sName" placeholder="Non moun nan"><label>Telefòn</label><input id="sPhone" placeholder="Telefòn"><button class="big green" onclick="saveNumber()">Sove Nimewo</button><div id="savedList"></div></div>
 </div></section>
 
-<!-- OTORIZE -->
 <section id="otorize" class="hidden">
-<div class="card"><h2>PAJ KLIYAN OTORIZE</h2><p class="small">Se kliyan admin otorize sèlman ki la.</p><div id="otorizeList"></div></div>
-<div class="card"><h2>Antre Kliyan Otorize</h2><label>Nimewo Kont</label><input id="oAcc" placeholder="123456"><button class="big" onclick="loginOtorize()">Antre</button><div id="oZone"></div></div>
+<div class="card"><h2>PAJ KLIYAN OTORIZE</h2><p class="small">Se kliyan admin otorize sèlman. Fòk kont + PIN matche.</p><div id="oZone"></div></div>
 </section>
 
-<!-- TRANSFERT -->
-<section id="transfert" class="hidden">
-<div class="card"><h2>TRANSFÈ</h2>
+<section id="transfert" class="hidden"><div class="card"><h2>TRANSFÈ</h2>
 <label>Soti - Nimewo Kont ou</label><input id="tFrom" placeholder="123456">
+<label>PIN ou</label><input id="tPin" type="password" inputmode="numeric" placeholder="PIN ou">
 <label>Pou - Nimewo Kont moun nan</label><input id="tTo" placeholder="Ex: 8094191359">
 <label>Non Moun k ap Resevwa (obligatwa)</label><input id="tName" placeholder="Non + Siyati">
 <label>Telefòn Moun k ap Resevwa (obligatwa)</label><input id="tPhone" placeholder="Telefòn">
-<label>Montan (Goud)</label><input id="tAmt" type="number" placeholder="0">
-<p class="small">Frè: 7% • Echanj: 100 peso = 210 goud • Sistèm ap kalkile otomatik</p>
-<div id="tCalc" class="small"></div>
-<button class="big" onclick="doTransfer()">Voye Transfè</button><div id="tRes"></div></div>
-</section>
+<label>Deviz</label><select id="tCurr"><option value="Goud">Goud</option><option value="Peso">Peso</option></select>
+<label>Montan</label><input id="tAmt" type="number" placeholder="0">
+<p class="small">Frè: 7% • Echanj: 100 peso = 210 goud</p>
+<button class="big" onclick="doTransfer()">Voye Transfè</button><button class="big gray" onclick="openCamera()">📷 Eskane Resi</button><div id="tRes"></div></div></section>
 
-<!-- RETRE -->
-<section id="retr" class="hidden">
-<div class="card"><h2>RETRÈ</h2>
+<section id="retr" class="hidden"><div class="card"><h2>RETRÈ</h2>
 <label>Nimewo Kont ou</label><input id="rAcc" placeholder="123456">
+<label>PIN ou</label><input id="rPin" type="password" inputmode="numeric" placeholder="PIN ou">
+<label>Deviz</label><select id="rCurr"><option value="Goud">Goud</option><option value="Peso">Peso</option></select>
 <label>Montan Retrè</label><input id="rAmt" type="number" placeholder="0">
 <label>Telefòn pou Resevwa</label><input id="rPhone" placeholder="Telefòn">
-<button class="big red" onclick="doRetrait()">Mande Retrè</button><div id="rRes"></div></div>
-</section>
+<button class="big red" onclick="doRetrait()">Mande Retrè</button><button class="big gray" onclick="openCamera()">📷 Eskane Resi</button><div id="rRes"></div></div></section>
 
-<!-- DEPO -->
-<section id="depo" class="hidden">
-<div class="card"><h2>DEPO</h2>
+<section id="depo" class="hidden"><div class="card"><h2>DEPO</h2>
 <label>Nimewo Kont ou</label><input id="dAcc" placeholder="123456">
+<label>PIN ou</label><input id="dPin" type="password" inputmode="numeric" placeholder="PIN ou">
+<label>Deviz</label><select id="dCurr"><option value="Goud">Goud</option><option value="Peso">Peso</option></select>
 <label>Montan Depo</label><input id="dAmt" type="number" placeholder="0">
 <label>Metòd</label><select id="dMethod"><option>Natcash</option><option>MonCash</option><option>Lajan Kach</option></select>
-<button class="big green" onclick="doDepo()">Mande Depo</button><div id="dRes"></div>
-<p class="small">Depo a sove. Se admin sèlman ki konfime recharge final la.</p></div>
+<button class="big green" onclick="doDepo()">Mande Depo</button><button class="big gray" onclick="openCamera()">📷 Eskane Resi</button><div id="dRes"></div>
+<p class="small">Depo a sove. Se admin sèlman ki konfime recharge final la.</p></div></section>
+
+<section id="sms" class="hidden">
+<div class="card"><h2>📩 SMS KI ANTRE - TOUT SMS MONTE SOU LI</h2>
+<p class="small">Tout SMS + tout tranzaksyon sove nan Google Sheet via Apps Script. Tout mesaj moute isit la.</p>
+<label>Voye yon SMS / Mesaj tès</label><input id="smsTestMsg" placeholder="Ex: Natcash resevwa 500 Goud">
+<button class="big green" onclick="voyeSMSTest()">Voye SMS Tès nan Sheet la</button>
+<button class="big gray" onclick="chajeSMS()">🔄 Chaje SMS ki nan Sheet la</button>
+<div id="smsRes" class="small"></div><div id="smsList"></div></div>
+<div class="card"><h2>📷 Eskane Resi</h2><p class="small">Pran foto resi a ak kamera a. Li kole sou dènye tranzaksyon an.</p><button class="big" onclick="openCamera()">Louvri Kamera</button><div id="lastReceipt"></div></div>
 </section>
 
-<div class="card"><p class="small">FRANCKY92 • Tout done sove nan telefòn / navigatè a (localStorage). Yo pa efase pou kont yo. Fè Ekspòte Backup souvan.</p></div>
-</div>
+<div class="card"><p class="small">FRANCKY92 • Tout done sove nan telefòn + nan Google Sheet. Yo pa efase pou kont yo. Fè Ekspòte Backup souvan.</p></div>
+</div></div>
+
+<!-- KAMERA -->
+<div id="camModal" class="hidden"><h2 style="color:#fff">Eskane Resi ak Kamera</h2>
+<video id="camVideo" autoplay playsinline style="width:100%;max-width:480px;border-radius:14px;background:#000"></video>
+<canvas id="camCanvas" class="hidden"></canvas>
+<div class="row" style="max-width:480px;margin:12px auto"><button class="big green" onclick="takePhoto()">📸 Pran Foto Resi</button><button class="big red" onclick="closeCamera()">Fèmen</button></div>
+<div id="camPreview"></div></div>
+
 <script>
+// ================= YON SÈL KLE - CHANJE LA SÈLMAN =================
+const ADMIN_KEY = "809419";
+const SMS_URL = "https://script.google.com/macros/s/AKfycbxBITuXxupos3lr3VOL6RApAL5BN6iiqvBfu9gjaseX6IqS2vj1sf4HI8qRLhgZReYv6w/exec";
+// ================================================================
 let clients=JSON.parse(localStorage.getItem('francky92_clients')||'[]');
 let txs=JSON.parse(localStorage.getItem('francky92_txs')||'[]');
 let saved=JSON.parse(localStorage.getItem('francky92_saved')||'[]');
-let isAdmin=false;
-function save(){localStorage.setItem('francky92_clients',JSON.stringify(clients));localStorage.setItem('francky92_txs',JSON.stringify(txs));localStorage.setItem('francky92_saved',JSON.stringify(saved));renderAll();}
-function show(id,btn){document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');window.scrollTo(0,0);}
-function loginAdmin(){let k=document.getElementById('adminKey').value.trim();if(!k){alert('Mete kle w la');return;}isAdmin=true;document.getElementById('adminZone').classList.remove('hidden');document.getElementById('adminMsg').textContent='Admin antre. Kle a pa parèt sou paj kliyan.';renderAll();}
-function saveClient(){if(!isAdmin){alert('Antre Admin dabò');return;}let n=document.getElementById('aName').value.trim(),a=document.getElementById('aAcc').value.trim(),amt=parseFloat(document.getElementById('aAmt').value||0),ty=document.getElementById('aType').value;if(!a){alert('Mete nimewo kont');return;}let c=clients.find(x=>x.acc==a);if(!c){c={name:n||('Kliyan '+a),acc:a,balance:0,type:ty,blocked:false,created:new Date().toLocaleString()};clients.push(c);}else{if(n)c.name=n;c.type=ty;}c.balance+=amt;txs.unshift({date:new Date().toLocaleString(),type:'RECHARGE / DEPO',from:'ADMIN',to:a,name:c.name,amt:amt,note:'Recharge admin'});save();alert('Sove! Balans '+c.name+' : '+c.balance+' Goud');}
-function renderAll(){
-let total=clients.reduce((s,c)=>s+c.balance,0);document.getElementById('totalBal').textContent=total+' Goud';
-let last=clients[clients.length-1];document.getElementById('newSignal').textContent=last?('● Nouvo / Dènye kliyan: '+last.name+' - '+last.acc):'';
-document.getElementById('adminClients').innerHTML=clients.map((c,i)=>'<div class="item"><b>'+c.name+'</b> • '+c.acc+' • <span class="badge">'+c.type+'</span><br>Balans: <b>'+c.balance+' Goud</b> • '+(c.blocked?'BLOKE':'Aktif')+'<div class="row"><button class="gray" onclick="toggleBlock('+i+')">Bloke / Debloke</button><button class="gray" onclick="makeOtorize('+i+')">Fè Otorize</button></div></div>').join('')||'Poko gen kliyan';
-document.getElementById('adminTx').innerHTML=txs.map(t=>'<div class="item">'+t.date+' • <b>'+t.type+'</b><br>'+t.from+' → '+t.to+' • '+t.name+' • '+t.amt+' Goud<br><span class="small">'+(t.note||'')+'</span></div>').join('')||'Poko gen tranzaksyon';
-document.getElementById('otorizeList').innerHTML=clients.filter(c=>c.type=='otorize').map(c=>'<div class="item">✅ <b>'+c.name+'</b> • '+c.acc+' • '+c.balance+' Goud</div>').join('')||'Poko gen kliyan otorize';
-renderSaved();
-}
-function toggleBlock(i){clients[i].blocked=!clients[i].blocked;save();}
-function makeOtorize(i){clients[i].type='otorize';save();alert('Kliyan sa vin Otorize');}
-function loginClient(){let a=document.getElementById('cAcc').value.trim();let c=clients.find(x=>x.acc==a);if(!c){alert('Kont sa pa egziste. Mande admin kreye l.');return;}if(c.blocked){alert('Kont sa bloke. Kontakte admin.');return;}document.getElementById('clientZone').classList.remove('hidden');document.getElementById('cHello').innerHTML='<h2>Bonjou, '+c.name+'</h2>';document.getElementById('cBal').textContent=c.balance+' Goud';document.getElementById('cInfo').textContent='Kont: '+c.acc+' • Tip: '+c.type+' • '+c.created;document.getElementById('cTx').innerHTML=txs.filter(t=>t.from==a||t.to==a).map(t=>'<div class="item">'+t.date+' • <b>'+t.type+'</b><br>'+t.from+' → '+t.to+' • '+t.amt+' Goud</div>').join('')||'Poko gen istwa';document.getElementById('tFrom').value=a;document.getElementById('rAcc').value=a;document.getElementById('dAcc').value=a;}
-function loginOtorize(){let a=document.getElementById('oAcc').value.trim();let c=clients.find(x=>x.acc==a&&x.type=='otorize');document.getElementById('oZone').innerHTML=c?('<div class="item">✅ <b>'+c.name+'</b> • '+c.acc+' • Balans: <b>'+c.balance+' Goud</b><br>Ou otorize pou transfè / retrè / depo.</div>'):('<div class="item">Kont sa pa otorize.</div>');}
-function saveNumber(){let n=document.getElementById('sName').value.trim(),p=document.getElementById('sPhone').value.trim();if(!n||!p){alert('Mete non ak telefòn');return;}saved.push({name:n,phone:p});save();alert('Nimewo sove!');}
-function renderSaved(){document.getElementById('savedList').innerHTML=saved.map((s,i)=>'<div class="item"><b>'+s.name+'</b> • '+s.phone+' <button class="gray" onclick="useSaved('+i+')">Itilize</button></div>').join('')||'';}
-function useSaved(i){document.getElementById('tName').value=saved[i].name;document.getElementById('tPhone').value=saved[i].phone;show('transfert',null);alert('Nimewo mete nan Transfè');}
-function doTransfer(){let f=document.getElementById('tFrom').value.trim(),to=document.getElementById('tTo').value.trim(),nm=document.getElementById('tName').value.trim(),ph=document.getElementById('tPhone').value.trim(),amt=parseFloat(document.getElementById('tAmt').value||0);if(!f||!to||!nm||!ph||!amt){alert('Ranpli tout chan yo: soti, pou, non, telefòn, montan');return;}let c=clients.find(x=>x.acc==f);if(!c){alert('Kont ou pa egziste');return;}if(c.blocked){alert('Kont bloke');return;}if(c.balance<amt){alert('Balans pa ase. Balans ou: '+c.balance);return;}let fee=Math.round(amt*0.07*100)/100;c.balance-=amt;let dest=clients.find(x=>x.acc==to);if(dest)dest.balance+=amt-fee;txs.unshift({date:new Date().toLocaleString(),type:'TRANSFÈ',from:f,to:to,name:nm+' ('+ph+')',amt:amt,note:'Frè 7% = '+fee+' Goud. Resevwa: '+(amt-fee)});save();document.getElementById('tRes').innerHTML='<div class="item"><b>RESI TRANSFÈ ✅</b><br>'+f+' → '+to+'<br>'+nm+' • '+ph+'<br>Montan: '+amt+' Goud<br>Frè: '+fee+' • Resevwa: '+(amt-fee)+'<br><button class="big red" onclick="alert(\'Resi retounen / sove\')">⬤ RESI - RETOUNEN</button></div>';}
-function doRetrait(){let a=document.getElementById('rAcc').value.trim(),amt=parseFloat(document.getElementById('rAmt').value||0),ph=document.getElementById('rPhone').value.trim();let c=clients.find(x=>x.acc==a);if(!c||!amt||!ph){alert('Ranpli tout chan yo');return;}if(c.balance<amt){alert('Balans pa ase');return;}c.balance-=amt;txs.unshift({date:new Date().toLocaleString(),type:'RETRÈ',from:a,to:ph,name:c.name,amt:amt,note:'Retrè pou '+ph});save();document.getElementById('rRes').innerHTML='<div class="item"><b>RETRÈ SOVE ✅</b><br>'+amt+' Goud • Pou: '+ph+' • Nouvo balans: '+c.balance+'</div>';}
-function doDepo(){let a=document.getElementById('dAcc').value.trim(),amt=parseFloat(document.getElementById('dAmt').value||0),m=document.getElementById('dMethod').value;let c=clients.find(x=>x.acc==a);if(!c||!amt){alert('Ranpli kont ak montan');return;}txs.unshift({date:new Date().toLocaleString(),type:'DEMANDE DEPO',from:a,to:'ADMIN',name:c.name,amt:amt,note:'Metòd: '+m+' - Ap tann konfimasyon admin'});save();document.getElementById('dRes').innerHTML='<div class="item"><b>DEMANDE DEPO SOVE ✅</b><br>'+amt+' Goud • '+m+'<br>Admin ap konfime recharge la.</div>';}
-function exportData(){let b=new Blob([JSON.stringify({clients,txs,saved},null,2)],{type:'application/json'});let u=URL.createObjectURL(b);let a=document.createElement('a');a.href=u;a.download='francky92-backup.json';a.click();}
-function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(d.clients)clients=d.clients;if(d.txs)txs=d.txs;if(d.saved)saved=d.saved;save();alert('Backup enpòte! Tout bagay retounen.');}catch(err){alert('Fichye a pa bon');}};r.readAsText(f);}
-renderAll();
-</script>
-<!-- FIREBASE - Sove nan nwaj, pa sèlman nan telefòn -->
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-const firebaseConfig = {
-  apiKey: "....",
-  authDomain: "rechaj-lakay.firebaseapp.com",
-  projectId: "rechaj-lakay",
-  storageBucket: "rechaj-lakay.firebasestorage.app",
-  messagingSenderId: "333156126427",
-  appId: "1:333156126427:web:d7726ea651ee536726c6fe"
-};
-let db=null;
-try{ const app=initializeApp(firebaseConfig); db=getFirestore(app); }catch(e){ console.log("Firebase pa konekte:",e); }
-window.soveTransfeFirebase = async function(nouvo){
-  if(!db) return;
-  try{ await addDoc(collection(db, "transfers"), nouvo); }catch(e){ console.log("Firebase pa sove:",e); }
-};
-window.soveKliyanFirebase = async function(nouvo){
-  if(!db) return;
-  try{ await addDoc(collection(db, "clients"), nouvo); }catch(e){}
-};
-</script>
-<script>
-// Konekte ansyen fonksyon yo ak Firebase - san efase localStorage
-(function(){
-  var _oldTransfer = window.doTransfer;
-  // Nou pa ranplase fonksyon an, nou jis ajoute: apre chak transfè, voye kopi nan Firebase si fonksyon an egziste
-  var _origSave = window.save;
-  // Hook senp: gade chak 2 segonn si gen nouvo tranzaksyon, voye dènye a
-  var _lastCount = 0;
-  setInterval(function(){
-    try{
-      var txs = JSON.parse(localStorage.getItem('francky92_txs')||'[]');
-      if(txs.length>_lastCount && window.soveTransfeFirebase){
-        var nouvo = txs[0];
-        // Pa voye 2 fwa menm bagay la si se menm dat
-        if(nouvo && nouvo._firebase!==true){
-          window.soveTransfeFirebase(nouvo);
-        }
-      }
-      _lastCount = txs.length;
-    }catch(e){}
-  }, 3000);
-})();
-</script>
-<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=targ
+let smsLog=JSON.parse(localStorage.getItem('francky92_sms')||'[]');
+let isAdmin=false, currentClient=null, lastReceiptImg="", camStream=null;
+function save(){localStorage.setItem('francky92_clients',JSON.stringify(clients));localStorage.setItem('francky92_txs',JSON.stringify(txs));localStorage.setItem('francky92_saved',JSON.stringify(saved));localStorage.setItem('francky92_sms',JSON.stringify(smsLog));renderAll();}
+function show(id,btn){document.querySelectorAll('#app section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');window.scrollTo(0,0);}
+function checkAdmin(){if(!isAdmin){alert('Antre Admin dabò ak bon kòd la');return false;}return true;}
+function gateTab(t){document.getElementById('gateLogin').classList.toggle('hidden',t!=='login');document.getElementById('gateCreate').classList.toggle('hidden',t!=='create');}
+function gateLogin(){let a=document.getElementById('gAcc').value.trim(),p=document.getElementById('gPin').value.trim();let c=clients.find(x=>x.acc==a);if(!c){document.getElementById('gateMsg').textContent='Kont sa pa egziste. Kreye kont ou.';return;}if(c.pin!==p){document.getElementById('gateMsg').textContent='PIN an pa bon.';return;}if(c.blocked){document.getElementById('gateMsg').textContent='Kont sa bloke.';return;}enterApp(c);}
+function gateAdmin(){let k=document.getElementById('gAdminKey').value.trim();if(k!==ADMIN_KEY){document.getElementById('gateMsg').textContent='Kòd admin an pa bon.';return;}isAdmin=true;currentClient=null;document.getElementById('gate').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('navAdmin').classList.remove('hidden');document.getElementById('adminZone').classList.remove('hidden');show('admin',null);renderAll();}
+function gateCreate(){let n=document.getElementById('gcName').value.trim(),a=document.getElementById('gcAcc').value.trim(),pin=document.getElementById('gcPin').value.trim(),country=document.getElementById('gcCountry').value,ph=document.getElementById('gcPhone').value.trim();if(!n||!a||!pin){alert('Ranpli non, nimewo kont ak PIN');return;}if(pin.length<4){alert('PIN an dwe omwen 4 chif');return;}if(clients.find(x=>x.acc==a)){alert('Nimewo kont sa deja egziste.');return;}let c={name:n,acc:a,pin:pin,country:country,phone:ph,balance:0,balancePeso:0,limit:0,type:'kliyan',blocked:false,created:new Date().toLocaleString()};clients.push(c);txs.unshift({date:new Date().toLocaleString(),type:'KREYE KONT',from:'SYSTEM',to:a,name:n,amt:0,note:'Kont kreye - '+country});save();voyeNanSheet({type:'KREYE KONT',from:'SYSTEM',to:a,name:n,message:'Nouvo kont kreye - '+n+' - '+a+' - '+country,amt:0});document.getElementById('gateCreateMsg').textContent='Kont kreye! Kounye a antre ak nimewo + PIN ou.';document.getElementById('gAcc').value=a;document.getElementById('gPin').value=pin;gateTab('login');}
+function enterApp(c){currentClient=c;document.getElementById('gate').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('navAdmin').classList.add('hidden');document.getElementById('cAcc').value=c.acc;loginClient();show('kliyan',null);document.getElementById('headerSub').textContent='Bonjou, '+c.name+' • Kont: '+c.acc;}
+function logoutApp(){isAdmin=false;currentClient=null;document.getElementById('app').classList.add('hidden');document.getElementById('gate').classList.remove('hidden');document.getElementById('adminZone').classList.add('hidden');document.getElementById('clientZone').classList.add('hidden');document.getElementById('headerSub').textContent='Transfè • Depo • Retrè • Tout bagay sove, pa efase';window.scrollTo(0,0);}
+function loginAdmin(){let k=document.getElementById('adminKey').value.trim();if(k!==ADMIN_KEY){alert('Kòd admin an pa bon.');isAdmin=false;document.getElementById('adminZone').classList.add('hidden');return;}isAdmin=true;document.getElementById('adminZone').classList.remove('hidden');document.getElementById('adminMsg').textContent='Admin antre.';renderAll();}
+function saveClient(){if(!checkAdmin())return;let n=document.getElementById('aName').value.trim(),a=document.getElementById('aAcc').value.trim(),pin=document.getElementById('aPin').value.trim(),country=document.getElementById('aCountry').value,amt=parseFloat(document.getElementById('aAmt').value||0),amtP=parseFloat(document.getElementById('aAmtPeso').value||0),lim=parseFloat(document.getElementById('aLimit').value||0),ty=document.getElementById('aType').value;if(!a){alert('Mete nimewo kont');return;}let c=clients.find(x=>x.acc==a);if(!c){if(!pin){alert('Mete PIN 4 chif pou nouvo kliyan an');return;}c={name:n||('Kliyan '+a),acc:a,pin:pin,country:country,balance:0,balancePeso:0,limit:lim,type:ty,blocked:false,created:new Date().toLocaleString()};clients.push(c);}else{if(n)c.name=n;if(pin)c.pin=pin;c.country=country;c.limit=lim;c.type=ty;}c.balance+=amt;c.balancePeso+=amtP;txs.unshift({date:new Date().toLocaleString(),type:'RECHARGE / DEPO',from:'ADMIN',to:a,name:c.name,amt:amt,amtPeso:amtP,note:'Recharge admin - Limit: '+c.limit});save();voyeNanSheet({type:'RECHARGE',from:'ADMIN',to:a,name:c.name,message:'Recharge - '+c.name+' - '+a,amt:amt,amtPeso:amtP});alert('Sove! '+c.name+' : '+c.balance+' Goud / '+c.balancePeso+' Peso');}
+function renderAll(){let total=clients.reduce((s,c)=>s+(c.balance||0),0),totalP=clients.reduce((s,c)=>s+(c.balancePeso||0),0);document.getElementById('totalBal').textContent=total+' Goud';document.getElementById('totalBalPeso').textContent=totalP+' Peso';let last=clients[clients.length-1];document.getElementById('newSignal').textContent=last?('● Nouvo / Dènye kliyan: '+last.name+' - '+last.acc):'';if(isAdmin){document.getElementById('adminClients').innerHTML=clients.map((c,i)=>'<div class="item"><b>'+c.name+'</b> • '+c.acc+' • '+c.country+' • <span class="badge">'+c.type+'</span><br>Balans: <b>'+(c.balance||0)+' Goud / '+(c.balancePeso||0)+' Peso</b> • Limit: '+(c.limit||0)+' • '+(c.blocked?'BLOKE':'Aktif')+'<div class="row"><button class="gray" onclick="toggleBlock('+i+')">Bloke / Debloke</button><button class="gray" onclick="makeOtorize('+i+')">Fè Otorize</button></div><label>Chanje Limit</label><input type="number" id="lim'+i+'" value="'+(c.limit||0)+'"><button class="gray" onclick="setLimit('+i+')">Sove Limit</button></div>').join('')||'Poko gen kliyan';document.getElementById('adminTx').innerHTML=txs.map(t=>'<div class="item">'+t.date+' • <b>'+t.type+'</b><br>'+t.from+' → '+t.to+' • '+t.name+' • '+(t.amt||0)+' Goud / '+(t.amtPeso||0)+' Peso<br><span class="small">'+(t.note||'')+'</span>'+(t.receipt?'<br><img src="'+t.receipt+'" style="width:100%;border-radius:10px;margin-top:6px">':'')+'</div>').join('')||'Poko gen tranzaksyon';}renderSaved();renderSMSLog();}
+function toggleBlock(i){if(!checkAdmin())return;clients[i].blocked=!clients[i].blocked;save();}
+function makeOtorize(i){if(!checkAdmin())return;clients[i].type='otorize';save();alert('Kliyan sa vin Otorize');}
+function setLimit(i){if(!checkAdmin())return;clients[i].limit=parseFloat(document.getElementById('lim'+i).value||0);save();alert('Limit mete: '+clients[i].limit);}
+function loginClient(){let a=document.getElementById('cAcc').value.trim();let c=clients.find(x=>x.acc==a);if(!c)return;document.getElementById('clientZone').classList.remove('hidden');document.getElementById('cHello').innerHTML='<h2>Bonj
