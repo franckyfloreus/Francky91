@@ -478,6 +478,35 @@
 
       const idx = state.clients.findIndex(c => c.id.toLowerCase() === id.toLowerCase());
       if (idx >= 0) {
-        state.clients[idx] = { id, name,
+        state.clients[idx] = { id, name, pin, balance, points, authorized };
+        showToast("Kont kliyan mete ajou!");
+      } else {
+        state.clients.push({ id, name, pin, balance, points, authorized });
+        showToast("Nouvo kliyan ajoute!");
+      }
 
-                              
+      document.getElementById("adminClientId").value = "";
+      document.getElementById("adminClientName").value = "";
+      saveState();
+    }
+
+    function toggleAuth(clientId) {
+      const c = state.clients.find(item => item.id === clientId);
+      if (!c) return;
+      c.authorized = !c.authorized;
+      saveState();
+      showToast(c.name + (c.authorized ? " otorize!" : " retire otorizasyon!"));
+    }
+
+    function deleteClient(clientId) {
+      if (!confirm("Efase kliyan " + clientId + "?")) return;
+      state.clients = state.clients.filter(c => c.id !== clientId);
+      if (loggedInClientId === clientId) loggedInClientId = null;
+      saveState();
+      showToast("Kliyan efase.");
+    }
+
+    function adjustTipwen(direction) {
+      const clientId = document.getElementById("tipwenClientSelect").value;
+      const amt = Math.abs(parseInt(document.getElementById("tipwenAmount").value, 10) || 0);
+      const note = document.getElementById("tipwenNote").value.trim() || "Tipwen Ad
