@@ -82,7 +82,8 @@ button.sec{background:#fff;color:#ea580c;border:2px solid #ea580c} button.small{
 <div class="receipt" id="tPreview">Preview: Ranpli fòm nan pou wè frè a.</div>
 <button onclick="doTransfer()">✅ Voye Kòb Kounye a</button><button class="sec" onclick="show('p-client')">Tounen</button><p id="tMsg"></p></div>
 
-<div id="p-recharge" class="card hidden"><h2>➕ Mande Rechaj</h2>
+<div id="p-recharge" class="card hidden"><h2>➕ Depoze Kòb / Mande Rechaj</h2>
+<label>Non Moun k ap Depoze / Resevwa Kòb la *</label><input id="rName" placeholder="Egzanp: Marie Jean - Non moun k ap resevwa depo a">
 <label>Montan</label><input id="rAmt" type="number" placeholder="1000"><label>Lajan</label><select id="rCur"><option>Goud</option><option>Peso</option></select>
 <button onclick="reqRecharge()">Voye Demann bay Admin</button><button class="sec" onclick="show('p-client')">Tounen</button><p id="rMsg"></p></div>
 
@@ -104,6 +105,13 @@ button.sec{background:#fff;color:#ea580c;border:2px solid #ea580c} button.small{
 <div class="bal"><div>Kliyan<br><span class="big" id="stClients">0</span></div><div>Total Goud<br><span class="big" id="stG">0</span></div><div>Total Peso<br><span class="big" id="stP">0</span></div></div>
 <label>To: Konbyen Goud pou 100 Peso?</label><input id="setRate" type="number"><label>Frè %</label><input id="setFee" type="number">
 <button onclick="saveSettings()">Sove To ak Frè</button>
+
+<h3>💰 Depoze Kòb - Admin</h3>
+<label>Non Moun k ap Resevwa Depo a *</label><input id="depName" placeholder="Egzanp: Marie Jean">
+<label>Nimewo Kont oswa Telefòn li</label><input id="depNum" placeholder="Egzanp: 123456 oswa 8094191359">
+<label>Montan Depo a</label><input id="depAmt" type="number" placeholder="1000">
+<label>Lajan</label><select id="depCur"><option>Goud</option><option>Peso</option></select>
+<button onclick="adminDepo()">💰 Depoze Kòb Sa a</button><p id="depMsg"></p>
 <h3>🔍 Chèche Kont - Admin</h3><button onclick="adminSearch()">🔍 Chèche yon Kont Kounye a</button><input id="searchClient" placeholder="Chèche pa non, nimewo kont, telefòn..." oninput="renderAdmin()">
 <h3>👥 Tout Kliyan</h3><div id="allClients"></div>
 <h3>📥 Demann Rechaj</h3><div id="allReq"></div>
@@ -128,23 +136,20 @@ function useSaved(ph,nm){show('p-transfer');document.getElementById('tPhone').va
 function delSaved(ph){DB.saved=DB.saved.filter(x=>!(x.owner==cur.num&&x.phone==ph));save();renderClient();}
 function doTransfer(){let nm=document.getElementById('tName').value.trim(),ph=document.getElementById('tPhone').value.trim(),amt=parseFloat(document.getElementById('tAmt').value),cur2=document.getElementById('tCur').value;if(!nm||!ph||!amt)return alert('Mete Non + Nimewo Telefòn + Montan. Ou ka voye bay nenpòt nimewo.');if(cur.status!='Konfime')return alert('Kont ou poko konfime pa Admin.');if(cur2=='Goud'&&cur.g<amt)return alert('Balans Goud pa ase. Balans ou: '+cur.g);if(cur2=='Peso'&&cur.p<amt)return alert('Balans Peso pa ase. Balans ou: '+cur.p);let fee=Math.round(amt*DB.fee/100);if(cur2=='Goud')cur.g-=amt;else cur.p-=amt;let rec=DB.clients.find(x=>x.num==ph||x.phone==ph);if(rec){if(cur2=='Goud')rec.g+=amt-fee;else rec.p+=amt-fee;}
 let d=new Date().toLocaleString();DB.transfers.push({from:cur.num,toName:nm,phone:ph,amt:amt,cur:cur2,fee:fee,date:d});if(document.getElementById('tSave').checked&&!DB.saved.find(x=>x.owner==cur.num&&x.phone==ph))DB.saved.push({owner:cur.num,name:nm,phone:ph});save();document.getElementById('tMsg').innerHTML='✅ <b>Voye!</b> '+amt+' '+cur2+' bay '+nm+' ('+ph+')<br>Frè: '+fee+'<br>Resi anba nan Istwa / Resi.';document.getElementById('tName').value='';document.getElementById('tPhone').value='';document.getElementById('tAmt').value='';}
-function reqRecharge(){let amt=parseFloat(document.getElementById('rAmt').value),c2=document.getElementById('rCur').value;if(!amt)return alert('Mete montan.');DB.reqs.push({num:cur.num,name:cur.name,amt:amt,cur:c2});save();document.getElementById('rMsg').innerText='✅ Demann voye bay Admin: '+amt+' '+c2;}
+function reqRecharge(){let nm=document.getElementById('rName')?document.getElementById('rName').value.trim():'';if(!nm)return alert('Mete Non moun k ap resevwa depo a.');let amt=parseFloat(document.getElementById('rAmt').value),c2=document.getElementById('rCur').value;if(!amt)return alert('Mete montan.');DB.reqs.push({num:cur.num,name:nm,realName:cur.name,amt:amt,cur:c2});save();document.getElementById('rMsg').innerText='✅ Depo voye bay Admin pou '+nm+': '+amt+' '+c2;}
 function doConvert(){let amt=parseFloat(document.getElementById('cvAmt').value),from=document.getElementById('cvFrom').value;if(!amt)return alert('Mete montan.');if(from=='Peso'){if(cur.p<amt)return alert('Peso pa ase.');let g=Math.round(amt*DB.rate/100);cur.p-=amt;cur.g+=g;document.getElementById('cvMsg').innerText='✅ '+amt+' Peso = '+g+' Goud.';}else{if(cur.g<amt)return alert('Goud pa ase.');let p=Math.round(amt*100/DB.rate);cur.g-=amt;cur.p+=p;document.getElementById('cvMsg').innerText='✅ '+amt+' Goud = '+p+' Peso.';}save();renderClient();}
 function renderAdmin(){document.getElementById('stClients').innerText=DB.clients.length;document.getElementById('stG').innerText=DB.clients.reduce((s,c)=>s+c.g,0);document.getElementById('stP').innerText=DB.clients.reduce((s,c)=>s+c.p,0);document.getElementById('setRate').value=DB.rate;document.getElementById('setFee').value=DB.fee;
 let q=(document.getElementById('searchClient').value||'').toLowerCase();
 document.getElementById('allClients').innerHTML=DB.clients.filter(c=>(c.name+c.num+c.phone).toLowerCase().includes(q)).map((c,i)=>{let idx=DB.clients.indexOf(c);return '<div class="item"><span><b>'+c.name+'</b> • '+c.num+' • '+c.phone+'<br>Goud: '+c.g+' | Peso: '+c.p+' | '+c.status+(c.blocked?' • <span class="red">BLOKE</span>':'')+'</span><span><button class="small" onclick="confirmC('+idx+')">Konfime</button><button class="small" onclick="rechC('+idx+')">Rechaje</button><button class="small sec" onclick="blockC('+idx+')">'+(c.blocked?'Debloke':'Bloke')+'</button></span></div>'}).join('')||'Pa gen kliyan.';
-document.getElementById('allReq').innerHTML=DB.reqs.map((r,i)=>'<div class="item"><span>'+r.name+' ('+r.num+') - '+r.amt+' '+(r.cur||'Goud')+'</span><button class="small" onclick="approveReq('+i+')">Apwouve</button></div>').join('')||'Pa gen demann.';
+document.getElementById('allReq').innerHTML=DB.reqs.map((r,i)=>'<div class="item"><span><b>Depo pou:</b> '+r.name+'<br>Kont: '+(r.realName||'')+' ('+r.num+') - '+r.amt+' '+(r.cur||'Goud')+'</span><button class="small" onclick="approveReq('+i+')">Apwouve</button></div>').join('')||'Pa gen demann.';
 document.getElementById('allWithdraw').innerHTML=(DB.withdraws||[]).map((w,i)=>'<div class="item"><span><b>'+w.name+'</b> ('+w.num+')<br>'+w.amt+' '+w.cur+' via '+w.method+' • '+w.phone+'<br>'+w.date+' • '+w.status+'</span><span><button class="small" onclick="approveWithdraw('+i+')">✅ Apwouve / Voye</button><button class="small sec" onclick="rejectWithdraw('+i+')">Refize</button></span></div>').join('')||'Pa gen demann retrè.';
  document.getElementById('allTrans').innerHTML=DB.transfers.slice().reverse().map(t=>'<div class="item"><span>'+t.date+'<br>'+t.toName+' ('+t.phone+') - '+t.amt+' '+t.cur+' - Frè '+t.fee+'</span></div>').join('')||'Pa gen transfè.';}
 function confirmC(i){DB.clients[i].status='Konfime';DB.clients[i].blocked=false;save();renderAdmin();}
 function blockC(i){DB.clients[i].blocked=!DB.clients[i].blocked;save();renderAdmin();}
-function rechC(i){let a=prompt('Montan rechaj pou '+DB.clients[i].name+' ?','1000');if(!a)return;let cur2=prompt('Goud oswa Peso?','Goud');let amt=parseFloat(a);if(cur2&&cur2.toLowerCase().includes('peso'))DB.clients[i].p+=amt;else DB.clients[i].g+=amt;DB.clients[i].status='Konfime';save();renderAdmin();}
+function rechC(i){let nm=prompt('Non Moun k ap resevwa depo a:',DB.clients[i].name);if(nm===null||!nm.trim())return;let a=prompt('Montan depo / rechaj pou '+nm.trim()+' ?','1000');if(!a)return;let cur2=prompt('Goud oswa Peso?','Goud');let amt=parseFloat(a);if(cur2&&cur2.toLowerCase().includes('peso'))DB.clients[i].p+=amt;else DB.clients[i].g+=amt;DB.clients[i].status='Konfime';save();renderAdmin();}
 function approveReq(i){let r=DB.reqs[i];let c=DB.clients.find(x=>x.num==r.num);if(c){if(r.cur=='Peso')c.p+=r.amt;else c.g+=r.amt;c.status='Konfime';}DB.reqs.splice(i,1);save();renderAdmin();}
 function saveSettings(){DB.rate=parseFloat(document.getElementById('setRate').value)||210;DB.fee=parseFloat(document.getElementById('setFee').value)||7;save();renderAdmin();alert('✅ To ak Frè sove!');}
 
 function modifyC(i){let c=DB.clients[i];let n=prompt('Modifye NON kliyan an:',c.name);if(n!==null&&n.trim()!='')c.name=n.trim();let ph=prompt('Modifye TELEFÒN kliyan an:',c.phone||'');if(ph!==null)c.phone=ph.trim();let g=prompt('Modifye BALANS GOUD:',c.g);if(g!==null&&!isNaN(parseFloat(g)))c.g=parseFloat(g);let p=prompt('Modifye BALANS PESO:',c.p);if(p!==null&&!isNaN(parseFloat(p)))c.p=parseFloat(p);let st=prompt('Modifye ESTATI (Konfime / An Atant):',c.status);if(st!==null&&st.trim()!='')c.status=st.trim();save();renderAdmin();alert('✅ Kliyan modifye!');}
 function delC(i){if(!confirm('Efase kliyan sa a nèt? '+DB.clients[i].name))return;DB.clients.splice(i,1);save();renderAdmin();}
-function adminSearch(){let q=prompt('Chèche kont - ekri Non, Nimewo Kont, oswa Telefòn:','');if(q===null)return;document.getElementById('searchClient').value=q;show('p-admin');renderAdmin();}
-
-function reqWithdraw(){let amt=parseFloat(document.getElementById('wAmt').value),c2=document.getElementById('wCur').value,m=document.getElementById('wMethod').value,ph=document.getElementById('wPhone').value.trim();if(!amt)return alert('Mete montan pou retire.');if(c2=='Goud'&&cur.g<amt)return alert('Balans Goud pa ase. Balans ou: '+cur.g);if(c2=='Peso'&&cur.p<amt)return alert('Balans Peso pa ase. Balans ou: '+cur.p);DB.withdraws=DB.withdraws||[];DB.withdraws.push({num:cur.num,name:cur.name,amt:amt,cur:c2,method:m,phone:ph||cur.phone,date:new Date().toLocaleString(),status:'An Atant'});save();document.getElementById('wMsg').innerText='✅ Demann Retrè voye bay Admin: '+amt+' '+c2+' via '+m;renderWithdrawMine();}
-function renderWithdrawMine(){if(!cur)retur
+functio
