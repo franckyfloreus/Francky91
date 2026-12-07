@@ -1,512 +1,1098 @@
 <!DOCTYPE html>
-<html lang="ht">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Platfòm Admin, Kliyan & Tranzaksyon</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #0b1220;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #22c55e;
-      --primary-dark: #16a34a;
-      --accent: #38bdf8;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --border: #334155;
+<html lang="en">
+<head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>React Artifact</title>
+  <script data-metaai-device-permissions="1">(function installDevicePermissionRuntime() {
+  if (window.parent === window)
+    return;
+  let parentOrigin;
+  try {
+    const embeddingOrigin = window.location.ancestorOrigins?.[0] || document.referrer, { hostname, origin, port, protocol } = new URL(embeddingOrigin), supportedHost = hostname === "meta.ai" || hostname === "ecto1.ai" || [".meta.ai", ".ecto1.ai", ".internalfb.com", ".hatch.club"].some((suffix) => hostname.endsWith(suffix));
+    if (hostname === "localhost" && (protocol === "http:" || protocol === "https:") || protocol === "https:" && port === "" && supportedHost)
+      parentOrigin = origin;
+  } catch {
+    return;
+  }
+  if (!parentOrigin)
+    return;
+  function request(capability) {
+    try {
+      const policy = document.permissionsPolicy || document.featurePolicy;
+      if (navigator.userActivation?.isActive === !0 && policy?.allowsFeature(capability) === !1)
+        window.parent.postMessage({ type: "ecto:artifact-device-permission-request", version: 1, capability }, parentOrigin);
+    } catch {}
+  }
+  function hasAudio(constraints) {
+    for (let value = constraints;value != null; value = Object.getPrototypeOf(value)) {
+      const descriptor = Object.getOwnPropertyDescriptor(value, "audio");
+      if (descriptor)
+        return Boolean(descriptor.value);
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 14px; line-height: 1.45; }
-
-    header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 10px; background: var(--card); padding: 14px; border-radius: 12px;
-      border: 1px solid var(--border); margin-bottom: 14px;
-    }
-    .brand h1 { font-size: 1.15rem; color: var(--primary); }
-    .brand p { font-size: 0.8rem; color: var(--muted); }
-
-    .status-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .badge {
-      font-size: 0.78rem; padding: 5px 10px; border-radius: 999px;
-      background: var(--card-2); border: 1px solid var(--border); color: var(--accent);
-    }
-
-    .tabs {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px;
-    }
-    @media (max-width: 640px) { .tabs { grid-template-columns: repeat(2, 1fr); } }
-
-    .tab-btn {
-      padding: 11px 10px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); font-weight: 600; cursor: pointer;
-      font-size: 0.86rem; transition: 0.15s;
-    }
-    .tab-btn.active { background: var(--primary); color: #052e16; border-color: var(--primary); }
-
-    .panel { display: none; }
-    .panel.active { display: block; }
-
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; margin-bottom: 14px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
-    }
-    .card h2 { font-size: 1rem; margin-bottom: 10px; color: var(--accent); }
-    .card h3 { font-size: 0.92rem; margin-bottom: 8px; color: var(--text); }
-
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .kpi { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
-    .kpi .label { font-size: 0.75rem; color: var(--muted); }
-    .kpi .val { font-size: 1.15rem; font-weight: 700; margin-top: 4px; color: var(--primary); }
-
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 8px; margin-bottom: 4px; }
-    input, select {
-      width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--card-2); color: var(--text); font-size: 0.9rem;
-    }
-
-    button {
-      padding: 9px 12px; border-radius: 8px; border: none; font-weight: 600;
-      cursor: pointer; font-size: 0.86rem; transition: 0.15s;
-    }
-    .btn-primary { background: var(--primary); color: #052e16; }
-    .btn-primary:hover { background: var(--primary-dark); color: #fff; }
-    .btn-accent { background: var(--accent); color: #082f49; }
-    .btn-warn { background: var(--warn); color: #1c1917; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
-
-    .row-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; }
-
-    .pill {
-      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
-    }
-    .pill-ok { background: rgba(34,197,94,0.18); color: #4ade80; }
-    .pill-no { background: rgba(239,68,68,0.18); color: #f87171; }
-
-    .lock-box {
-      padding: 18px; background: var(--card-2);
-      border: 1px dashed var(--border); border-radius: 10px;
-    }
-    .toast {
-      position: fixed; bottom: 16px; right: 16px; background: var(--primary); color: #052e16;
-      padding: 10px 14px; border-radius: 10px; font-weight: 700; font-size: 0.85rem;
-      display: none; z-index: 999; box-shadow: 0 8px 20px rgba(0,0,0,0.4);
-    }
-  </style>
-</head>
-<body>
-
-  <header>
-    <div class="brand">
-      <h1>PLATFÒM ADMIN & KLIYAN</h1>
-      <p>Sovgad otomatik aktif (localStorage) — Done yo pa efase lè paj la rafrechi</p>
-    </div>
-    <div class="status-bar">
-      <span class="badge" id="saveIndicator">Sovgade ✓</span>
-      <button class="btn-ghost" onclick="exportBackup()">Ekspòte JSON</button>
-      <button class="btn-ghost" onclick="document.getElementById('importFile').click()">Enpòte JSON</button>
-      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
-    </div>
-  </header>
-
-  <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('admin', this)">PAJ ADMINISTRATÈ</button>
-    <button class="tab-btn" onclick="switchTab('kliyan', this)">PAJ KLIYAN</button>
-    <button class="tab-btn" onclick="switchTab('otorize', this)">KLIYAN OTORIZE</button>
-    <button class="tab-btn" onclick="switchTab('tranzaksyon', this)">TRANSFÈ / RETRÈ / DEPO</button>
-  </div>
-
-  <!-- 1. PAJ ADMINISTRATÈ (PWOTEJE AK KÒD PIN / MODPAS) -->
-  <section id="panel-admin" class="panel active">
-    <div id="adminLockScreen" class="card">
-      <h2>Aksè Administratè Prive</h2>
-      <p style="color:var(--muted); font-size:0.86rem; margin-bottom:10px;">
-        Paj sa a pa lib. Antre modpas / kòd administratè a pou jere kliyan, otorizasyon ak tipwen.
-      </p>
-      <label>Modpas Administratè</label>
-      <input type="password" id="adminPinInput" placeholder="Antre modpas admin..." style="max-width:280px;" />
-      <div class="row-actions">
-        <button class="btn-primary" onclick="unlockAdmin()">Debloke Paj Admin</button>
-      </div>
-    </div>
-
-    <div id="adminDashboard" style="display:none;">
-      <div class="row-actions" style="margin-top:0; margin-bottom:12px; justify-content:space-between;">
-        <span class="badge">Mòd Administratè Aktif</span>
-        <button class="btn-warn" onclick="lockAdmin()">Fèmen Sesyon Admin</button>
-      </div>
-
-      <div class="kpi-grid">
-        <div class="kpi"><div class="label">Total Kliyan</div><div class="val" id="kpiClients">0</div></div>
-        <div class="kpi"><div class="label">Kliyan Otorize</div><div class="val" id="kpiAuth">0</div></div>
-        <div class="kpi"><div class="label">Total Balans</div><div class="val" id="kpiBalance">0.00</div></div>
-        <div class="kpi"><div class="label">Total Tipwen</div><div class="val" id="kpiPoints">0</div></div>
-      </div>
-
-      <div class="grid">
-        <div class="card">
-          <h2>Ajoute / Mete Kliyan an Otorizasyon</h2>
-          <label>Non Kliyan</label>
-          <input type="text" id="adminClientName" placeholder="Ex: Ronald" />
-
-          <label>ID / Kòd Kliyan</label>
-          <input type="text" id="adminClientId" placeholder="Ex: 809419" />
-
-          <label>Modpas / PIN Kliyan</label>
-          <input type="text" id="adminClientPin" value="1234" />
-
-          <label>Balans</label>
-          <input type="number" id="adminClientBal" value="0" step="0.01" />
-
-          <label>Tipwen</label>
-          <input type="number" id="adminClientPts" value="10" step="1" />
-
-          <label>Otorizasyon</label>
-          <select id="adminClientAuth">
-            <option value="true">Otorize</option>
-            <option value="false">Pa Otorize</option>
-          </select>
-
-          <div class="row-actions">
-            <button class="btn-primary" onclick="adminSaveClient()">Anrejistre / Mete Ajou</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2>Tipwen & Sekirite Admin</h2>
-          <label>Chwazi Kliyan pou Tipwen</label>
-          <select id="tipwenClientSelect"></select>
-
-          <label>Kantite Tipwen</label>
-          <input type="number" id="tipwenAmount" value="5" step="1" min="1" />
-
-          <label>Nòt Tipwen</label>
-          <input type="text" id="tipwenNote" placeholder="Ex: Bonis, rekonpans..." />
-
-          <div class="row-actions">
-            <button class="btn-primary" onclick="adjustTipwen(1)">+ Bay Tipwen</button>
-            <button class="btn-warn" onclick="adjustTipwen(-1)">- Retire Tipwen</button>
-          </div>
-
-          <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;" />
-
-          <h3>Chanje Modpas Administratè</h3>
-          <label>Nouvo Modpas Admin</label>
-          <input type="password" id="newAdminPin" placeholder="Nouvo modpas..." />
-          <div class="row-actions">
-            <button class="btn-accent" onclick="changeAdminPin()">Sove Nouvo Modpas</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Lis Tout Kliyan</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Non</th>
-                <th>PIN</th>
-                <th>Balans</th>
-                <th>Tipwen</th>
-                <th>Otorizasyon</th>
-                <th>Aksyon</th>
-              </tr>
-            </thead>
-            <tbody id="adminClientsTable"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2. PAJ KLIYAN (KREYE KONT + KONEKTE) -->
-  <section id="panel-kliyan" class="panel">
-    <div class="grid">
-      <div class="card">
-        <h2>Kreye Kont Kliyan</h2>
-        <p style="color:var(--muted); font-size:0.82rem; margin-bottom:8px;">
-          Chak nouvo kliyan ka kreye kont pa l isit la epi konekte ak ID ak PIN li.
-        </p>
-
-        <label>Non Konplè</label>
-        <input type="text" id="regName" placeholder="Ex: Marie Claire" />
-
-        <label>ID / Kòd Kliyan (Inik)</label>
-        <input type="text" id="regId" placeholder="Ex: 901234" />
-
-        <label>Kreye Modpas / PIN</label>
-        <input type="password" id="regPin" placeholder="Ex: 4321" />
-
-        <div class="row-actions">
-          <button class="btn-primary" onclick="registerClient()">Kreye Kont Mwen</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Konekte Sou Kont Kliyan</h2>
-        <label>ID Kliyan</label>
-        <input type="text" id="loginClientId" placeholder="Ex: 809419" />
-
-        <label>Modpas / PIN</label>
-        <input type="password" id="loginClientPin" placeholder="Antre PIN kliyan an..." />
-
-        <div class="row-actions">
-          <button class="btn-accent" onclick="loginClient()">Konekte</button>
-          <button class="btn-ghost" onclick="logoutClient()">Dekonekte</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card" id="clientLoggedBox">
-      <h2>Espas Kont Kliyan</h2>
-      <p style="color:var(--muted); font-size:0.86rem;">
-        Konekte ak kont ou (oswa itilize ID <strong>809419</strong> / PIN <strong>1234</strong> pou Ronald) pou wè balans ak tipwen ou.
-      </p>
-    </div>
-  </section>
-
-  <!-- 3. PAJ KLIYAN OTORIZE -->
-  <section id="panel-otorize" class="panel">
-    <div class="card">
-      <h2>Paj Kliyan Otorize</h2>
-      <p style="color:var(--muted); font-size:0.85rem; margin-bottom:12px;">
-        Sèlman kliyan ke Administratè a make kòm <strong>Otorize</strong> ka antre nan espas sa a.
-      </p>
-
-      <label>ID Kliyan</label>
-      <input type="text" id="authCheckId" placeholder="Ex: 809419" style="max-width:260px;" />
-
-      <label>PIN Kliyan</label>
-      <input type="password" id="authCheckPin" placeholder="PIN kliyan..." style="max-width:260px;" />
-
-      <div class="row-actions">
-        <button class="btn-accent" onclick="checkAuthorizedAccess()">Verifye Aksè Otorize</button>
-      </div>
-
-      <div id="authGateContent" class="lock-box" style="margin-top:14px;">
-        <p style="color:var(--warn); font-weight:600;">Espas otorize bloke — Mete ID ak PIN yon kliyan otorize.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4. TRANSFÈ / RETRÈ / DEPO -->
-  <section id="panel-tranzaksyon" class="panel">
-    <div class="grid">
-      <div class="card">
-        <h2>Fè Tranzaksyon (Depo / Retrè / Transfè)</h2>
-
-        <label>Kalite Tranzaksyon</label>
-        <select id="txType" onchange="toggleTransferTarget()">
-          <option value="Depo">Depo</option>
-          <option value="Retrè">Retrè</option>
-          <option value="Transfè">Transfè</option>
-        </select>
-
-        <label id="txSourceLabel">Kliyan</label>
-        <select id="txFromClient"></select>
-
-        <div id="txTargetBox" style="display:none;">
-          <label>Kliyan k ap Resevwa (pou Transfè)</label>
-          <select id="txToClient"></select>
-        </div>
-
-        <label>Montan</label>
-        <input type="number" id="txAmount" placeholder="0.00" step="0.01" min="0.01" />
-
-        <label>Referans / Kòmantè</label>
-        <input type="text" id="txRef" placeholder="Ex: NatCash, depo, transfè..." />
-
-        <div class="row-actions">
-          <button class="btn-primary" onclick="submitTransaction()">Validate Tranzaksyon</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Rezime Tranzaksyon</h2>
-        <div class="kpi-grid">
-          <div class="kpi"><div class="label">Total Depo</div><div class="val" id="sumDepo">0.00</div></div>
-          <div class="kpi"><div class="label">Total Retrè</div><div class="val" id="sumRetre">0.00</div></div>
-          <div class="kpi"><div class="label">Total Transfè</div><div class="val" id="sumTransfe">0.00</div></div>
-        </div>
-        <p style="font-size:0.8rem; color:var(--muted);">
-          Tout operasyon yo sove otomatikman nan <code>localStorage</code>. Ou ka ekspòte fichye <code>.json</code> nenpòt lè pou konsève yon kopi.
-        </p>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Jounal Tranzaksyon</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Dat / Lè</th>
-              <th>Tip</th>
-              <th>De / Kliyan</th>
-              <th>Vè</th>
-              <th>Montan</th>
-              <th>Ref</th>
-            </tr>
-          </thead>
-          <tbody id="txHistoryTable"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <div class="toast" id="toast"></div>
-
-  <script>
-    const STORAGE_KEY = "francky_platform_state_v3";
-    let adminUnlocked = false;
-    let loggedInClientId = null;
-
-    const defaultState = {
-      adminPin: "admin123",
-      clients: [
-        { id: "809419", name: "Ronald", pin: "1234", balance: 0, points: 10, authorized: true }
-      ],
-      transactions: []
-    };
-
-    let state = loadState();
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultState);
-        const parsed = JSON.parse(raw);
-        const clients = Array.isArray(parsed.clients) && parsed.clients.length
-          ? parsed.clients
-          : structuredClone(defaultState.clients);
-        if (!clients.some(c => String(c.id).toLowerCase() === "809419")) {
-          clients.unshift({ id: "809419", name: "Ronald", pin: "1234", balance: 0, points: 10, authorized: true });
-        }
-        return {
-          adminPin: parsed.adminPin || "admin123",
-          clients,
-          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
-        };
-      } catch {
-        return structuredClone(defaultState);
-      }
-    }
-
-    function saveState(msg = "Sovgade ✓") {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      const ind = document.getElementById("saveIndicator");
-      ind.textContent = msg + " (" + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + ")";
-      renderAll();
-    }
-
-    function showToast(message) {
-      const t = document.getElementById("toast");
-      t.textContent = message;
-      t.style.display = "block";
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2400);
-    }
-
-    function switchTab(tabName, btn) {
-      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById("panel-" + tabName).classList.add("active");
-      if (btn) btn.classList.add("active");
-    }
-
-    // ADMIN AUTH
-    function unlockAdmin() {
-      const pin = document.getElementById("adminPinInput").value;
-      if (pin === state.adminPin) {
-        adminUnlocked = true;
-        document.getElementById("adminPinInput").value = "";
-        updateAdminVisibility();
-        showToast("Paj Administratè debloke!");
-      } else {
-        showToast("Modpas Administratè pa kòrèk.");
-      }
-    }
-
-    function lockAdmin() {
-      adminUnlocked = false;
-      updateAdminVisibility();
-      showToast("Sesyon Administratè fèmen.");
-    }
-
-    function changeAdminPin() {
-      const nextPin = document.getElementById("newAdminPin").value.trim();
-      if (nextPin.length < 4) {
-        showToast("Modpas admin dwe gen omwen 4 karaktè.");
+    return !1;
+  }
+  function wrap(receiver, name, capability, enabled) {
+    try {
+      if ((document.permissionsPolicy || document.featurePolicy)?.allowsFeature(capability) !== !1)
         return;
-      }
-      state.adminPin = nextPin;
-      document.getElementById("newAdminPin").value = "";
-      saveState("Modpas admin sove ✓");
-      showToast("Nouvo modpas administratè anrejistre!");
-    }
-
-    function updateAdminVisibility() {
-      document.getElementById("adminLockScreen").style.display = adminUnlocked ? "none" : "block";
-      document.getElementById("adminDashboard").style.display = adminUnlocked ? "block" : "none";
-    }
-
-    // ADMIN CLIENT CRUD
-    function adminSaveClient() {
-      const id = document.getElementById("adminClientId").value.trim();
-      const name = document.getElementById("adminClientName").value.trim();
-      const pin = document.getElementById("adminClientPin").value.trim() || "1234";
-      const balance = parseFloat(document.getElementById("adminClientBal").value) || 0;
-      const points = parseInt(document.getElementById("adminClientPts").value, 10) || 0;
-      const authorized = document.getElementById("adminClientAuth").value === "true";
-
-      if (!id || !name) {
-        showToast("Mete ID ak Non kliyan an.");
+      const native = receiver?.[name];
+      if (typeof native !== "function")
         return;
-      }
+      receiver[name] = function() {
+        try {
+          if (this === receiver && enabled(arguments))
+            request(capability);
+        } catch {}
+        return Reflect.apply(native, this, arguments);
+      };
+    } catch {}
+  }
+  wrap(navigator.mediaDevices, "getUserMedia", "microphone", (args) => hasAudio(args[0]));
+  const hasPositionCallback = (args) => typeof args[0] === "function";
+  wrap(navigator.geolocation, "getCurrentPosition", "geolocation", hasPositionCallback);
+  wrap(navigator.geolocation, "watchPosition", "geolocation", hasPositionCallback);
+})();</script>
+  <style>*, ::before, ::after {
+  --tw-border-spacing-x: 0;
+  --tw-border-spacing-y: 0;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  --tw-rotate: 0;
+  --tw-skew-x: 0;
+  --tw-skew-y: 0;
+  --tw-scale-x: 1;
+  --tw-scale-y: 1;
+  --tw-pan-x:  ;
+  --tw-pan-y:  ;
+  --tw-pinch-zoom:  ;
+  --tw-scroll-snap-strictness: proximity;
+  --tw-gradient-from-position:  ;
+  --tw-gradient-via-position:  ;
+  --tw-gradient-to-position:  ;
+  --tw-ordinal:  ;
+  --tw-slashed-zero:  ;
+  --tw-numeric-figure:  ;
+  --tw-numeric-spacing:  ;
+  --tw-numeric-fraction:  ;
+  --tw-ring-inset:  ;
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: rgb(59 130 246 / 0.5);
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-blur:  ;
+  --tw-brightness:  ;
+  --tw-contrast:  ;
+  --tw-grayscale:  ;
+  --tw-hue-rotate:  ;
+  --tw-invert:  ;
+  --tw-saturate:  ;
+  --tw-sepia:  ;
+  --tw-drop-shadow:  ;
+  --tw-backdrop-blur:  ;
+  --tw-backdrop-brightness:  ;
+  --tw-backdrop-contrast:  ;
+  --tw-backdrop-grayscale:  ;
+  --tw-backdrop-hue-rotate:  ;
+  --tw-backdrop-invert:  ;
+  --tw-backdrop-opacity:  ;
+  --tw-backdrop-saturate:  ;
+  --tw-backdrop-sepia:  ;
+  --tw-contain-size:  ;
+  --tw-contain-layout:  ;
+  --tw-contain-paint:  ;
+  --tw-contain-style:  ;
+}
 
-      const idx = state.clients.findIndex(c => c.id.toLowerCase() === id.toLowerCase());
-      if (idx >= 0) {
-        state.clients[idx] = { id, name, pin, balance, points, authorized };
-        showToast("Kont kliyan mete ajou!");
-      } else {
-        state.clients.push({ id, name, pin, balance, points, authorized });
-        showToast("Nouvo kliyan ajoute!");
-      }
+::backdrop {
+  --tw-border-spacing-x: 0;
+  --tw-border-spacing-y: 0;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  --tw-rotate: 0;
+  --tw-skew-x: 0;
+  --tw-skew-y: 0;
+  --tw-scale-x: 1;
+  --tw-scale-y: 1;
+  --tw-pan-x:  ;
+  --tw-pan-y:  ;
+  --tw-pinch-zoom:  ;
+  --tw-scroll-snap-strictness: proximity;
+  --tw-gradient-from-position:  ;
+  --tw-gradient-via-position:  ;
+  --tw-gradient-to-position:  ;
+  --tw-ordinal:  ;
+  --tw-slashed-zero:  ;
+  --tw-numeric-figure:  ;
+  --tw-numeric-spacing:  ;
+  --tw-numeric-fraction:  ;
+  --tw-ring-inset:  ;
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: rgb(59 130 246 / 0.5);
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-blur:  ;
+  --tw-brightness:  ;
+  --tw-contrast:  ;
+  --tw-grayscale:  ;
+  --tw-hue-rotate:  ;
+  --tw-invert:  ;
+  --tw-saturate:  ;
+  --tw-sepia:  ;
+  --tw-drop-shadow:  ;
+  --tw-backdrop-blur:  ;
+  --tw-backdrop-brightness:  ;
+  --tw-backdrop-contrast:  ;
+  --tw-backdrop-grayscale:  ;
+  --tw-backdrop-hue-rotate:  ;
+  --tw-backdrop-invert:  ;
+  --tw-backdrop-opacity:  ;
+  --tw-backdrop-saturate:  ;
+  --tw-backdrop-sepia:  ;
+  --tw-contain-size:  ;
+  --tw-contain-layout:  ;
+  --tw-contain-paint:  ;
+  --tw-contain-style:  ;
+}
 
-      document.getElementById("adminClientId").value = "";
-      document.getElementById("adminClientName").value = "";
-      saveState();
-    }
+/*
+! tailwindcss v3.4.18 | MIT License | https://tailwindcss.com
+*/
 
-    function toggleAuth(clientId) {
-      const c = state.clients.find(item => item.id === clientId);
-      if (!c) return;
-      c.authorized = !c.authorized;
-      saveState();
-      showToast(c.name + (c.authorized ? " otorize!" : " retire otorizasyon!"));
-    }
+/*
+1. Prevent padding and border from affecting element width. (https://github.com/mozdevs/cssremedy/issues/4)
+2. Allow adding a border to an element by just adding a border-width. (https://github.com/tailwindcss/tailwindcss/pull/116)
+*/
 
-    function deleteClient(clientId) {
-      if (!confirm("Efase kliyan " + clientId + "?")) return;
-      state.clients = state.clients.filter(c => c.id !== clientId);
-      if (loggedInClientId === clientId) loggedInClientId = null;
-      saveState();
-      showToast("Kliyan efase.");
-    }
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  /* 1 */
+  border-width: 0;
+  /* 2 */
+  border-style: solid;
+  /* 2 */
+  border-color: #e5e7eb;
+  /* 2 */
+}
 
-    function adjustTipwen(direction) {
-      const clientId = document.getElementById("tipwenClientSelect").value;
-      const amt = Math.abs(parseInt(document.getElementById("tipwenAmount").value, 10) || 0);
-      const note = document.getElementById("tipwenNote").value.trim() || "Tipwen Ad
+::before,
+::after {
+  --tw-content: '';
+}
+
+/*
+1. Use a consistent sensible line-height in all browsers.
+2. Prevent adjustments of font size after orientation changes in iOS.
+3. Use a more readable tab size.
+4. Use the user's configured `sans` font-family by default.
+5. Use the user's configured `sans` font-feature-settings by default.
+6. Use the user's configured `sans` font-variation-settings by default.
+7. Disable tap highlights on iOS
+*/
+
+html,
+:host {
+  line-height: 1.5;
+  /* 1 */
+  -webkit-text-size-adjust: 100%;
+  /* 2 */
+  -moz-tab-size: 4;
+  /* 3 */
+  -o-tab-size: 4;
+     tab-size: 4;
+  /* 3 */
+  font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  /* 4 */
+  font-feature-settings: normal;
+  /* 5 */
+  font-variation-settings: normal;
+  /* 6 */
+  -webkit-tap-highlight-color: transparent;
+  /* 7 */
+}
+
+/*
+1. Remove the margin in all browsers.
+2. Inherit line-height from `html` so users can set them as a class directly on the `html` element.
+*/
+
+body {
+  margin: 0;
+  /* 1 */
+  line-height: inherit;
+  /* 2 */
+}
+
+/*
+1. Add the correct height in Firefox.
+2. Correct the inheritance of border color in Firefox. (https://bugzilla.mozilla.org/show_bug.cgi?id=190655)
+3. Ensure horizontal rules are visible by default.
+*/
+
+hr {
+  height: 0;
+  /* 1 */
+  color: inherit;
+  /* 2 */
+  border-top-width: 1px;
+  /* 3 */
+}
+
+/*
+Add the correct text decoration in Chrome, Edge, and Safari.
+*/
+
+abbr:where([title]) {
+  -webkit-text-decoration: underline dotted;
+          text-decoration: underline dotted;
+}
+
+/*
+Remove the default font size and weight for headings.
+*/
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/*
+Reset links to optimize for opt-in styling instead of opt-out.
+*/
+
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+/*
+Add the correct font weight in Edge and Safari.
+*/
+
+b,
+strong {
+  font-weight: bolder;
+}
+
+/*
+1. Use the user's configured `mono` font-family by default.
+2. Use the user's configured `mono` font-feature-settings by default.
+3. Use the user's configured `mono` font-variation-settings by default.
+4. Correct the odd `em` font sizing in all browsers.
+*/
+
+code,
+kbd,
+samp,
+pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  /* 1 */
+  font-feature-settings: normal;
+  /* 2 */
+  font-variation-settings: normal;
+  /* 3 */
+  font-size: 1em;
+  /* 4 */
+}
+
+/*
+Add the correct font size in all browsers.
+*/
+
+small {
+  font-size: 80%;
+}
+
+/*
+Prevent `sub` and `sup` elements from affecting the line height in all browsers.
+*/
+
+sub,
+sup {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+sub {
+  bottom: -0.25em;
+}
+
+sup {
+  top: -0.5em;
+}
+
+/*
+1. Remove text indentation from table contents in Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=999088, https://bugs.webkit.org/show_bug.cgi?id=201297)
+2. Correct table border color inheritance in all Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=935729, https://bugs.webkit.org/show_bug.cgi?id=195016)
+3. Remove gaps between table borders by default.
+*/
+
+table {
+  text-indent: 0;
+  /* 1 */
+  border-color: inherit;
+  /* 2 */
+  border-collapse: collapse;
+  /* 3 */
+}
+
+/*
+1. Change the font styles in all browsers.
+2. Remove the margin in Firefox and Safari.
+3. Remove default padding in all browsers.
+*/
+
+button,
+input,
+optgroup,
+select,
+textarea {
+  font-family: inherit;
+  /* 1 */
+  font-feature-settings: inherit;
+  /* 1 */
+  font-variation-settings: inherit;
+  /* 1 */
+  font-size: 100%;
+  /* 1 */
+  font-weight: inherit;
+  /* 1 */
+  line-height: inherit;
+  /* 1 */
+  letter-spacing: inherit;
+  /* 1 */
+  color: inherit;
+  /* 1 */
+  margin: 0;
+  /* 2 */
+  padding: 0;
+  /* 3 */
+}
+
+/*
+Remove the inheritance of text transform in Edge and Firefox.
+*/
+
+button,
+select {
+  text-transform: none;
+}
+
+/*
+1. Correct the inability to style clickable types in iOS and Safari.
+2. Remove default button styles.
+*/
+
+button,
+input:where([type='button']),
+input:where([type='reset']),
+input:where([type='submit']) {
+  -webkit-appearance: button;
+  /* 1 */
+  background-color: transparent;
+  /* 2 */
+  background-image: none;
+  /* 2 */
+}
+
+/*
+Use the modern Firefox focus style for all focusable elements.
+*/
+
+:-moz-focusring {
+  outline: auto;
+}
+
+/*
+Remove the additional `:invalid` styles in Firefox. (https://github.com/mozilla/gecko-dev/blob/2f9eacd9d3d995c937b4251a5557d95d494c9be1/layout/style/res/forms.css#L728-L737)
+*/
+
+:-moz-ui-invalid {
+  box-shadow: none;
+}
+
+/*
+Add the correct vertical alignment in Chrome and Firefox.
+*/
+
+progress {
+  vertical-align: baseline;
+}
+
+/*
+Correct the cursor style of increment and decrement buttons in Safari.
+*/
+
+::-webkit-inner-spin-button,
+::-webkit-outer-spin-button {
+  height: auto;
+}
+
+/*
+1. Correct the odd appearance in Chrome and Safari.
+2. Correct the outline style in Safari.
+*/
+
+[type='search'] {
+  -webkit-appearance: textfield;
+  /* 1 */
+  outline-offset: -2px;
+  /* 2 */
+}
+
+/*
+Remove the inner padding in Chrome and Safari on macOS.
+*/
+
+::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+/*
+1. Correct the inability to style clickable types in iOS and Safari.
+2. Change font properties to `inherit` in Safari.
+*/
+
+::-webkit-file-upload-button {
+  -webkit-appearance: button;
+  /* 1 */
+  font: inherit;
+  /* 2 */
+}
+
+/*
+Add the correct display in Chrome and Safari.
+*/
+
+summary {
+  display: list-item;
+}
+
+/*
+Removes the default spacing and border for appropriate elements.
+*/
+
+blockquote,
+dl,
+dd,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+hr,
+figure,
+p,
+pre {
+  margin: 0;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+legend {
+  padding: 0;
+}
+
+ol,
+ul,
+menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/*
+Reset default styling for dialogs.
+*/
+
+dialog {
+  padding: 0;
+}
+
+/*
+Prevent resizing textareas horizontally by default.
+*/
+
+textarea {
+  resize: vertical;
+}
+
+/*
+1. Reset the default placeholder opacity in Firefox. (https://github.com/tailwindlabs/tailwindcss/issues/3300)
+2. Set the default placeholder color to the user's configured gray 400 color.
+*/
+
+input::-moz-placeholder, textarea::-moz-placeholder {
+  opacity: 1;
+  /* 1 */
+  color: #9ca3af;
+  /* 2 */
+}
+
+input::placeholder,
+textarea::placeholder {
+  opacity: 1;
+  /* 1 */
+  color: #9ca3af;
+  /* 2 */
+}
+
+/*
+Set the default cursor for buttons.
+*/
+
+button,
+[role="button"] {
+  cursor: pointer;
+}
+
+/*
+Make sure disabled buttons don't get the pointer cursor.
+*/
+
+:disabled {
+  cursor: default;
+}
+
+/*
+1. Make replaced elements `display: block` by default. (https://github.com/mozdevs/cssremedy/issues/14)
+2. Add `vertical-align: middle` to align replaced elements more sensibly by default. (https://github.com/jensimmons/cssremedy/issues/14#issuecomment-634934210)
+   This can trigger a poorly considered lint error in some tools but is included by design.
+*/
+
+img,
+svg,
+video,
+canvas,
+audio,
+iframe,
+embed,
+object {
+  display: block;
+  /* 1 */
+  vertical-align: middle;
+  /* 2 */
+}
+
+/*
+Constrain images and videos to the parent width and preserve their intrinsic aspect ratio. (https://github.com/mozdevs/cssremedy/issues/14)
+*/
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Make elements with the HTML hidden attribute stay hidden by default */
+
+[hidden]:where(:not([hidden="until-found"])) {
+  display: none;
+}
+
+.grow {
+  flex-grow: 1;
+}
+
+.outline {
+  outline-style: solid;
+}
+
+.filter {
+  filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
+}
+
+:root{
+  --orange:#f97316;
+  --orange2:#ea580c;
+  --cream:#fff7ed;
+  --surface:#fff;
+  --ink:#1c120a;
+  --muted:#6b4d33;
+  --line:#fed7aa;
+  --green:#15803d;
+  --red:#dc2626;
+  --safe-area-inset-top:0px
+}
+
+*{
+  box-sizing:border-box
+}
+
+body{
+  margin:0;
+  background:var(--cream);
+  color:var(--ink);
+  font-family:ui-sans-system,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+}
+
+.shell{
+  min-height:100vh;
+  padding-top:var(--safe-area-inset-top);
+  padding-bottom:28px
+}
+
+.topbar{
+  background:linear-gradient(120deg,#ea580c,#f97316 62%,#fb923c);
+  color:#fff;
+  padding:18px max(16px,calc((100vw - 1080px)/2));
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px
+}
+
+.brand{
+  display:flex;
+  gap:12px;
+  align-items:center
+}
+
+.logo{
+  width:48px;
+  height:48px;
+  border:2px solid #fff;
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+  font-weight:900;
+  font-size:18px;
+  background:#9a3412
+}
+
+.brand>div{
+  display:flex;
+  flex-direction:column
+}
+
+.brand strong{
+  font-size:clamp(20px,5vw,30px);
+  letter-spacing:.04em;
+  line-height:1
+}
+
+.brand span{
+  font-size:13px;
+  opacity:.95
+}
+
+.save-pill{
+  background:#fff;
+  color:#7c2d12;
+  border-radius:999px;
+  padding:9px 13px;
+  font-size:13px;
+  white-space:nowrap
+}
+
+.dot{
+  display:inline-block;
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:#16a34a;
+  margin-right:6px
+}
+
+.tabs{
+  max-width:1080px;
+  margin:14px auto 0;
+  padding:0 14px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px
+}
+
+.tab{
+  border:2px solid var(--line);
+  background:#fff;
+  color:#7c2d12;
+  border-radius:999px;
+  padding:12px 15px;
+  font-weight:800;
+  font-size:13px;
+  cursor:pointer
+}
+
+.tab.active{
+  background:var(--orange);
+  color:#fff;
+  border-color:var(--orange)
+}
+
+.tab em{
+  font-style:normal;
+  background:#fff;
+  color:#c2410c;
+  border-radius:99px;
+  padding:2px 7px;
+  margin-left:7px;
+  font-size:11px
+}
+
+.notice{
+  max-width:1080px;
+  margin:14px auto 0;
+  padding:12px 14px;
+  background:#ffedd5;
+  border:1px solid #fdba74;
+  border-radius:12px;
+  display:flex;
+  gap:9px;
+  font-weight:700;
+  overflow-wrap:anywhere
+}
+
+main{
+  max-width:1080px;
+  margin:0 auto;
+  padding:16px 14px
+}
+
+.panel h1{
+  font-size:clamp(28px,7vw,42px);
+  line-height:1.05;
+  margin:4px 0
+}
+
+.sub{
+  color:var(--muted);
+  margin:0 0 18px;
+  line-height:1.5;
+  overflow-wrap:anywhere
+}
+
+.hidden-panel{
+  display:none
+}
+
+.card{
+  background:var(--surface);
+  border:1px solid #fde4c8;
+  border-radius:18px;
+  padding:18px;
+  margin-bottom:16px;
+  box-shadow:0 3px 0 #ffe6c9
+}
+
+.card h2{
+  font-size:19px;
+  margin:0 0 14px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  line-height:1.3
+}
+
+.card h3{
+  margin:18px 0 10px
+}
+
+.grid2{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  align-items:start
+}
+
+.field{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  margin-bottom:14px
+}
+
+.field span{
+  font-weight:800;
+  font-size:14px
+}
+
+.field input,.search input{
+  width:100%;
+  min-height:54px;
+  border:2px solid #fed7aa;
+  border-radius:12px;
+  padding:13px 14px;
+  font-size:17px;
+  background:#fffdfa;
+  color:var(--ink);
+  outline:none
+}
+
+.field input:focus,.search input:focus{
+  border-color:var(--orange);
+  box-shadow:0 0 0 3px #ffedd5
+}
+
+.big{
+  width:100%;
+  min-height:54px;
+  border:0;
+  border-radius:13px;
+  padding:13px 14px;
+  font-size:16px;
+  font-weight:900;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  margin:7px 0
+}
+
+.primary{
+  background:var(--orange);
+  color:#fff
+}
+
+.primary:hover{
+  background:var(--orange2)
+}
+
+.secondary{
+  background:#fff7ed;
+  color:#9a3412;
+  border:2px solid #fb923c
+}
+
+.outline{
+  background:#fff;
+  color:#7c2d12;
+  border:2px solid #fed7aa
+}
+
+.red{
+  background:var(--red);
+  color:#fff
+}
+
+.mini{
+  border:0;
+  border-radius:9px;
+  padding:9px 10px;
+  font-weight:800;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  background:#ffedd5;
+  color:#7c2d12
+}
+
+.mini.success{
+  background:#dcfce7;
+  color:#14532d
+}
+
+.mini.danger{
+  background:#fee2e2;
+  color:#991b1b
+}
+
+.mini.ghost{
+  background:#fff;
+  color:#7c2d12
+}
+
+.hint{
+  color:var(--muted);
+  line-height:1.5;
+  font-size:14px
+}
+
+.empty{
+  color:var(--muted);
+  padding:14px 0;
+  line-height:1.5
+}
+
+.row{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap
+}
+
+.row>*{
+  flex:1;
+  min-width:140px
+}
+
+.balance-hero{
+  background:#1c120a;
+  color:#fff;
+  border-radius:18px;
+  padding:22px;
+  margin-bottom:16px
+}
+
+.balance-hero>span,.mybal>span,.me>span{
+  font-size:14px;
+  opacity:.8
+}
+
+.balance-hero strong,.mybal strong{
+  font-size:clamp(34px,9vw,54px);
+  display:block;
+  line-height:1.1
+}
+
+.balance-hero small,.mybal small{
+  font-size:17px
+}
+
+.hero-row{
+  display:flex;
+  gap:18px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin-top:14px
+}
+
+.signal{
+  background:#dcfce7;
+  border:2px solid #86efac;
+  border-radius:14px;
+  padding:14px;
+  display:flex;
+  gap:12px;
+  align-items:center;
+  margin-bottom:16px;
+  flex-wrap:wrap
+}
+
+.signal .bell{
+  color:var(--green);
+  font-size:28px
+}
+
+.signal>div{
+  flex:1;
+  min-width:200px
+}
+
+.card-head{
+  display:flex;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+  align-items:center
+}
+
+.search{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  border:2px solid #fed7aa;
+  border-radius:12px;
+  padding:0 10px;
+  min-width:220px
+}
+
+.search input{
+  border:0;
+  min-height:46px;
+  padding-left:0
+}
+
+.client-list,.tx-list{
+  border-top:1px solid #ffedd5
+}
+
+.client-row,.tx-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:14px 0;
+  border-bottom:1px solid #ffedd5;
+  flex-wrap:wrap
+}
+
+.avatar{
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  background:#ffedd5;
+  color:#9a3412;
+  display:grid;
+  place-items:center;
+  font-weight:900;
+  flex:0 0 auto
+}
+
+.grow{
+  flex:1;
+  min-width:180px;
+  display:flex;
+  flex-direction:column
+}
+
+.grow span,.tx-row span{
+  display:block;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.4;
+  overflow-wrap:anywhere
+}
+
+.bal{
+  font-size:19px
+}
+
+.actions{
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap
+}
+
+.new{
+  background:#dc2626;
+  color:#fff;
+  border-radius:99px;
+  padding:2px 7px;
+  font-size:10px;
+  margin-left:6px
+}
+
+.status{
+  border-radius:99px;
+  
