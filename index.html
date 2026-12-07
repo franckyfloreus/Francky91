@@ -1,472 +1,236 @@
 <!DOCTYPE html>
 <html lang="ht">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Francky92 - Sèvis Finansye & Transfè</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistèm Admin, Kliyan & Tranzaksyon</title>
   <style>
-    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body {
-      margin: 0;
-      background: #0f172a;
-      color: #f8fafc;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 15px;
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #22c55e;
+      --primary-dark: #16a34a;
+      --accent: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
     }
-    .container {
-      width: 100%;
-      max-width: 480px;
-      background: #1e293b;
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
-      margin-top: 15px;
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; line-height: 1.45; }
+
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: var(--card); padding: 14px; border-radius: 12px;
+      border: 1px solid var(--border); margin-bottom: 14px;
     }
-    h1, h2, h3 { margin-top: 0; text-align: center; }
-    .brand { color: #38bdf8; font-size: 26px; font-weight: 800; letter-spacing: 1px; margin-bottom: 5px; }
-    .subtitle { text-align: center; color: #94a3b8; font-size: 13px; margin-bottom: 20px; }
-    .tabs { display: flex; background: #0f172a; border-radius: 10px; padding: 4px; margin-bottom: 20px; }
-    .tab {
-      flex: 1; text-align: center; padding: 10px; cursor: pointer;
-      border-radius: 8px; font-weight: 600; font-size: 14px; color: #94a3b8;
+    .brand h1 { font-size: 1.15rem; color: var(--primary); }
+    .brand p { font-size: 0.8rem; color: var(--muted); }
+
+    .status-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .badge {
+      font-size: 0.78rem; padding: 5px 10px; border-radius: 999px;
+      background: var(--card-2); border: 1px solid var(--border); color: var(--accent);
     }
-    .tab.active { background: #2563eb; color: #fff; }
-    .form-group { margin-bottom: 14px; }
-    label { display: block; margin-bottom: 5px; font-size: 13px; color: #cbd5e1; font-weight: 600; }
+
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    @media (max-width: 640px) { .tabs { grid-template-columns: repeat(2, 1fr); } }
+
+    .tab-btn {
+      padding: 11px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-weight: 600; cursor: pointer;
+      font-size: 0.88rem; transition: 0.15s;
+    }
+    .tab-btn.active { background: var(--primary); color: #052e16; border-color: var(--primary); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    }
+    .card h2 { font-size: 1rem; margin-bottom: 10px; color: var(--accent); }
+    .card h3 { font-size: 0.92rem; margin-bottom: 8px; color: var(--text); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .kpi .label { font-size: 0.75rem; color: var(--muted); }
+    .kpi .val { font-size: 1.15rem; font-weight: 700; margin-top: 4px; color: var(--primary); }
+
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 8px; margin-bottom: 4px; }
     input, select {
-      width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #334155;
-      background: #0f172a; color: #fff; font-size: 15px;
+      width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-size: 0.9rem;
     }
-    .phone-row { display: flex; gap: 8px; }
-    .phone-row select { width: 38%; }
-    .phone-row input { width: 62%; }
+
     button {
-      width: 100%; padding: 13px; border: none; border-radius: 8px;
-      background: #2563eb; color: #fff; font-size: 15px; font-weight: bold;
-      cursor: pointer; margin-top: 8px; transition: 0.2s;
+      padding: 9px 12px; border-radius: 8px; border: none; font-weight: 600;
+      cursor: pointer; font-size: 0.86rem; transition: 0.15s;
     }
-    button:hover { background: #1d4ed8; }
-    .btn-green { background: #16a34a; }
-    .btn-green:hover { background: #15803d; }
-    .btn-orange { background: #d97706; }
-    .btn-orange:hover { background: #b45309; }
-    .btn-red { background: #dc2626; }
-    .btn-red:hover { background: #b91c1c; }
-    .btn-sm { padding: 7px 10px; font-size: 12px; width: auto; margin: 2px; }
-    .hidden { display: none !important; }
-    .alert {
-      padding: 10px; border-radius: 8px; margin-bottom: 15px; font-size: 13px;
-      text-align: center; font-weight: 600;
+    .btn-primary { background: var(--primary); color: #052e16; }
+    .btn-primary:hover { background: var(--primary-dark); color: #fff; }
+    .btn-accent { background: var(--accent); color: #082f49; }
+    .btn-warn { background: var(--warn); color: #1c1917; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+
+    .row-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
     }
-    .alert-error { background: rgba(220, 38, 38, 0.2); border: 1px solid #dc2626; color: #fca5a5; }
-    .alert-success { background: rgba(22, 163, 74, 0.2); border: 1px solid #16a34a; color: #86efac; }
-    .balance-card {
-      background: linear-gradient(135deg, #2563eb, #0284c7);
-      padding: 20px; border-radius: 14px; text-align: center; margin-bottom: 20px;
+    .pill-ok { background: rgba(34,197,94,0.18); color: #4ade80; }
+    .pill-wait { background: rgba(245,158,11,0.18); color: #fbbf24; }
+    .pill-no { background: rgba(239,68,68,0.18); color: #f87171; }
+
+    .lock-box {
+      text-align: center; padding: 24px 14px; background: var(--card-2);
+      border: 1px dashed var(--border); border-radius: 10px;
     }
-    .balance-amount { font-size: 32px; font-weight: 800; margin: 5px 0; }
-    .nav-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
-    .tx-item {
-      background: #0f172a; padding: 12px; border-radius: 8px; margin-bottom: 8px;
-      border-left: 4px solid #38bdf8; font-size: 13px;
+    .toast {
+      position: fixed; bottom: 16px; right: 16px; background: var(--primary); color: #052e16;
+      padding: 10px 14px; border-radius: 10px; font-weight: 700; font-size: 0.85rem;
+      display: none; z-index: 999; box-shadow: 0 8px 20px rgba(0,0,0,0.4);
     }
-    .client-card {
-      background: #0f172a; padding: 14px; border-radius: 10px; margin-bottom: 12px;
-      border: 1px solid #334155;
-    }
-    .badge-active { color: #4ade80; font-weight: bold; }
-    .badge-blocked { color: #f87171; font-weight: bold; }
   </style>
 </head>
 <body>
 
-  <div class="container">
-    <div class="brand">FRANCKY92</div>
-    <div class="subtitle">Sistèm Peman, Depo & Transfè Entènasyonal</div>
-
-    <div id="alert-box" class="alert hidden"></div>
-
-    <!-- ================= SEKSYON KONEKSYON / KREYE KONT ================= -->
-    <div id="auth-section">
-      <div class="tabs">
-        <div class="tab active" id="tab-login" onclick="switchAuthTab('login')">Konekte</div>
-        <div class="tab" id="tab-register" onclick="switchAuthTab('register')">Kreye Kont</div>
-        <div class="tab" id="tab-admin" onclick="switchAuthTab('admin')">Admin</div>
-      </div>
-
-      <!-- Konekte Kliyan -->
-      <form id="login-form" onsubmit="loginClient(event)">
-        <div class="form-group">
-          <label>Nimewo Telefòn (ak kòd peyi)</label>
-          <div class="phone-row">
-            <select id="login-code">
-              <option value="+509">🇭🇹 +509</option>
-              <option value="+1">🇺🇸/🇩🇴 +1</option>
-              <option value="+33">🇫🇷 +33</option>
-              <option value="+55">🇧🇷 +55</option>
-              <option value="+56">🇨🇱 +56</option>
-              <option value="OTHER">🌍 Lòt</option>
-            </select>
-            <input type="tel" id="login-phone" placeholder="Nimewo telefòn ou" required>
-          </div>
-        </div>
-        <div class="form-group">
-          <label>Modpas (PIN)</label>
-          <input type="password" id="login-pass" placeholder="••••••••" required>
-        </div>
-        <button type="submit">Antre sou Kont Mwen</button>
-      </form>
-
-      <!-- Kreye Kont Kliyan -->
-      <form id="register-form" class="hidden" onsubmit="registerClient(event)">
-        <div class="form-group">
-          <label>Non Konplè Kliyan an</label>
-          <input type="text" id="reg-name" placeholder="Egzanp: Jean Pierre" required>
-        </div>
-        <div class="form-group">
-          <label>Nimewo Telefòn Nenpòt Peyi</label>
-          <div class="phone-row">
-            <select id="reg-code">
-              <option value="+509">🇭🇹 Ayiti (+509)</option>
-              <option value="+1">🇩🇴/🇺🇸 RD/USA (+1)</option>
-              <option value="+33">🇫🇷 Frans (+33)</option>
-              <option value="+55">🇧🇷 Brezil (+55)</option>
-              <option value="+56">🇨🇱 Chili (+56)</option>
-              <option value="+52">🇲🇽 Meksik (+52)</option>
-              <option value="+34">🇪🇸 Espay (+34)</option>
-              <option value="+44">🇬🇧 UK (+44)</option>
-              <option value="">🌍 Mete kòd la nan nimewo a</option>
-            </select>
-            <input type="tel" id="reg-phone" placeholder="Egz: 37000000" required>
-          </div>
-        </div>
-        <div class="form-group">
-          <label>Chwazi yon Modpas</label>
-          <input type="password" id="reg-pass" placeholder="••••••••" required minlength="4">
-        </div>
-        <button type="submit" class="btn-green">Kreye Kont Kounye a</button>
-      </form>
-
-      <!-- Koneksyon Administratè (Ronald) -->
-      <form id="admin-login-form" class="hidden" onsubmit="loginAdmin(event)">
-        <div class="form-group">
-          <label>Non Administratè</label>
-          <input type="text" id="admin-user" placeholder="Ronald" required>
-        </div>
-        <div class="form-group">
-          <label>Modpas Sekrè Administratè</label>
-          <input type="password" id="admin-pass" placeholder="••••••••••••" required>
-        </div>
-        <button type="submit" class="btn-orange">Aksede Administrasyon</button>
-      </form>
+  <header>
+    <div class="brand">
+      <h1>PLATFÒM ADMIN & KLIYAN</h1>
+      <p>Sovgad otomatik aktif (localStorage) — Pa gen efase lè paj la rafrechi</p>
     </div>
-
-    <!-- ================= PAJ KLIYAN ================= -->
-    <div id="client-dashboard" class="hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <div>
-          <strong id="c-name" style="font-size:16px;"></strong><br>
-          <small id="c-phone" style="color:#94a3b8;"></small>
-        </div>
-        <button class="btn-red btn-sm" onclick="logout()">Dekonekte</button>
-      </div>
-
-      <div class="balance-card">
-        <div style="font-size:13px; opacity:0.9;">Balans Disponib Ou</div>
-        <div class="balance-amount" id="c-balance">0.00 HTG</div>
-        <div style="font-size:12px;">Sèl administratè a ka fè depo/rechaj</div>
-      </div>
-
-      <div class="nav-grid">
-        <button class="btn-green" onclick="showClientAction('transfer')">💸 Pataje / Transfere</button>
-        <button class="btn-orange" onclick="showClientAction('withdraw')">🏦 Mande Retrè</button>
-      </div>
-
-      <form id="client-transfer-form" class="hidden" onsubmit="clientTransfer(event)" style="background:#0f172a; padding:15px; border-radius:10px; margin-bottom:15px;">
-        <h3>Transfere bay yon Kliyan</h3>
-        <div class="form-group">
-          <label>Nimewo konplè moun w ap voye bay la (ak +)</label>
-          <input type="tel" id="tr-target-phone" placeholder="Egz: +50937000000" required>
-        </div>
-        <div class="form-group">
-          <label>Montan pou voye</label>
-          <input type="number" id="tr-amount" min="1" step="any" placeholder="0.00" required>
-        </div>
-        <button type="submit" class="btn-green">Konfime Transfè a</button>
-      </form>
-
-      <form id="client-withdraw-form" class="hidden" onsubmit="clientWithdraw(event)" style="background:#0f172a; padding:15px; border-radius:10px; margin-bottom:15px;">
-        <h3>Demann Retrè</h3>
-        <div class="form-group">
-          <label>Montan pou retire</label>
-          <input type="number" id="wd-amount" min="1" step="any" placeholder="0.00" required>
-        </div>
-        <div class="form-group">
-          <label>Metòd Resepsyon (MonCash, NatCash, Bank, elatriye)</label>
-          <input type="text" id="wd-method" placeholder="Egz: MonCash +509..." required>
-        </div>
-        <button type="submit" class="btn-orange">Voye Demann Retrè</button>
-      </form>
-
-      <h3>Istorik Tranzaksyon Ou</h3>
-      <div id="c-history"></div>
+    <div class="status-bar">
+      <span class="badge" id="saveIndicator">Sovgade ✓</span>
+      <button class="btn-ghost" onclick="exportBackup()">Ekspòte JSON</button>
+      <button class="btn-ghost" onclick="document.getElementById('importFile').click()">Enpòte JSON</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
     </div>
+  </header>
 
-    <!-- ================= PAJ ADMINISTRASYON (RONALD) ================= -->
-    <div id="admin-dashboard" class="hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
-        <h2 style="margin:0; font-size:18px;">🛡️ Administrasyon (<span id="admin-title-name">Ronald</span>)</h2>
-        <button class="btn-red btn-sm" onclick="logout()">Soti</button>
-      </div>
-
-      <div class="tabs">
-        <div class="tab active" id="atab-clients" onclick="switchAdminTab('clients')">Kliyan & Depo</div>
-        <div class="tab" id="atab-withdraws" onclick="switchAdminTab('withdraws')">Retrè</div>
-        <div class="tab" id="atab-settings" onclick="switchAdminTab('settings')">Kont Admin</div>
-      </div>
-
-      <div id="admin-clients-panel">
-        <div id="admin-clients-list">Chajman kliyan yo...</div>
-      </div>
-
-      <div id="admin-withdraws-panel" class="hidden">
-        <div id="admin-withdraws-list">Pa gen demann retrè pou kounye a.</div>
-      </div>
-
-      <form id="admin-settings-panel" class="hidden" onsubmit="updateAdminAccount(event)">
-        <h3>Chanje Enfòmasyon Kont Admin</h3>
-        <div class="form-group">
-          <label>Nouvo Non Administratè</label>
-          <input type="text" id="new-admin-user" required>
-        </div>
-        <div class="form-group">
-          <label>Nouvo Modpas Administratè</label>
-          <input type="password" id="new-admin-pass" placeholder="••••••••••••" required>
-        </div>
-        <button type="submit" class="btn-green">Sove Chanjman Kont Admin</button>
-      </form>
-    </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('admin', this)">PAJ ADMIN</button>
+    <button class="tab-btn" onclick="switchTab('kliyan', this)">PAJ KLIYAN</button>
+    <button class="tab-btn" onclick="switchTab('otorize', this)">KLIYAN OTORIZE</button>
+    <button class="tab-btn" onclick="switchTab('tranzaksyon', this)">TRANSFÈ / RETRÈ / DEPO</button>
   </div>
 
-  <!-- Modal Modifye Kliyan (Pou Administratè) -->
-  <div id="edit-modal" class="container hidden" style="border: 2px solid #38bdf8;">
-    <h3>Modifye Kliyan</h3>
-    <form onsubmit="saveClientEdit(event)">
-      <input type="hidden" id="edit-phone-key">
-      <div class="form-group">
-        <label>Non Kliyan an</label>
-        <input type="text" id="edit-name" required>
+  <!-- 1. PAJ ADMIN -->
+  <section id="panel-admin" class="panel active">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="label">Total Kliyan</div><div class="val" id="kpiClients">0</div></div>
+      <div class="kpi"><div class="label">Kliyan Otorize</div><div class="val" id="kpiAuth">0</div></div>
+      <div class="kpi"><div class="label">Total Balans</div><div class="val" id="kpiBalance">0.00</div></div>
+      <div class="kpi"><div class="label">Total Tipwen</div><div class="val" id="kpiPoints">0</div></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Ajoute / Mete Kliyan an Otorizasyon</h2>
+        <label>Non Kliyan</label>
+        <input type="text" id="newClientName" placeholder="Ex: Ronald" />
+
+        <label>Kòd / ID Kliyan</label>
+        <input type="text" id="newClientId" placeholder="Ex: 809419" />
+
+        <label>Balans Inisyal</label>
+        <input type="number" id="newClientBal" value="0" step="0.01" />
+
+        <label>Tipwen Inisyal</label>
+        <input type="number" id="newClientPts" value="10" step="1" />
+
+        <label>Estati Otorizasyon</label>
+        <select id="newClientAuth">
+          <option value="true">Otorize (Gen aksè Paj Kliyan Otorize)</option>
+          <option value="false">Pa Otorize</option>
+        </select>
+
+        <div class="row-actions">
+          <button class="btn-primary" onclick="addClient()">Anrejistre Kliyan</button>
+        </div>
       </div>
-      <div class="form-group">
-        <label>Balans Kliyan an</label>
-        <input type="number" id="edit-balance" step="any" required>
+
+      <div class="card">
+        <h2>Tipwen Rapid (Ajoute / Retire Pwen)</h2>
+        <label>Chwazi Kliyan</label>
+        <select id="tipwenClientSelect"></select>
+
+        <label>Kantite Tipwen</label>
+        <input type="number" id="tipwenAmount" value="5" step="1" />
+
+        <label>Nòt / Rezon Tipwen</label>
+        <input type="text" id="tipwenNote" placeholder="Ex: Bonis fidelite, tranzaksyon rapid..." />
+
+        <div class="row-actions">
+          <button class="btn-primary" onclick="adjustTipwen(1)">+ Bay Tipwen</button>
+          <button class="btn-warn" onclick="adjustTipwen(-1)">- Retire Tipwen</button>
+        </div>
       </div>
-      <div class="form-group">
-        <label>Nouvo Modpas Kliyan an</label>
-        <input type="password" id="edit-pass" required>
+    </div>
+
+    <div class="card">
+      <h2>Lis Tout Kliyan & Kontwòl Otorizasyon</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Non</th>
+              <th>Balans</th>
+              <th>Tipwen</th>
+              <th>Otorizasyon</th>
+              <th>Aksyon</th>
+            </tr>
+          </thead>
+          <tbody id="adminClientsTable"></tbody>
+        </table>
       </div>
-      <button type="submit" class="btn-green">Anrejistre Modifikasyon</button>
-      <button type="button" class="btn-red" onclick="document.getElementById('edit-modal').classList.add('hidden')">Anile</button>
-    </form>
+    </div>
+  </section>
+
+  <!-- 2. PAJ KLIYAN -->
+  <section id="panel-kliyan" class="panel">
+    <div class="card">
+      <h2>Espas Kliyan</h2>
+      <label>Chwazi Kont Kliyan pou Gade</label>
+      <select id="kliyanViewSelect" onchange="renderKliyanView()"></select>
+
+      <div class="kpi-grid" style="margin-top:14px;">
+        <div class="kpi"><div class="label">Balans Mwen</div><div class="val" id="kBal">0.00</div></div>
+        <div class="kpi"><div class="label">Tipwen Mwen</div><div class="val" id="kPts">0</div></div>
+        <div class="kpi"><div class="label">Estati Kont</div><div class="val" id="kAuthStatus">-</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. PAJ KLIYAN OTORIZE -->
+  <section id="panel-otorize" class="panel">
+    <div class="card">
+      <h2>Paj Kliyan Otorize</h2>
+      <p style="color:var(--muted); font-size:0.85rem; margin-bottom:12px;">
+        Sèlman kliyan ke Admin nan make kòm <strong>Otorize</strong> ka itilize zòn VIP / opsyon espesyal sa a.
+      </p>
+
+      <label>Antre ID Kliyan Otorize (Ex: 809419)</label>
+      <div class="row-actions" style="margin-top:4px; margin-bottom:14px;">
+        <input type="text" id="authCheckId" placeholder="Mete ID kliyan an..." style="max-width:260px;" />
+        <button class="btn-accent" onclick="checkAuthorizedAccess()">Verifye Aksè</button>
+      </div>
+
+      <div id="authGateContent" class="lock-box">
+        <p style="color:var(--warn); font-weight:600;">Zòn bloke — Mete yon ID kliyan otorize pou debloke.</p>
   </div>
 
-  <script>
-    const FIREBASE_DB_URL = "METE_LYEN_FIREBASE_OU_LA";
-    const DEFAULT_ADMIN = { username: "Ronald", password: "809419" };
-
-    async function dbGet(path) {
-      if (FIREBASE_DB_URL.startsWith("http")) {
-        const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`);
-        return await res.json();
-      } else {
-        return JSON.parse(localStorage.getItem("f92_" + path)) || null;
-      }
-    }
-
-    async function dbSet(path, data) {
-      if (FIREBASE_DB_URL.startsWith("http")) {
-        await fetch(`${FIREBASE_DB_URL}/${path}.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data)
-        });
-      } else {
-        localStorage.setItem("f92_" + path, JSON.stringify(data));
-      }
-    }
-
-    async function dbPatch(path, data) {
-      if (FIREBASE_DB_URL.startsWith("http")) {
-        await fetch(`${FIREBASE_DB_URL}/${path}.json`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data)
-        });
-      } else {
-        const existing = (await dbGet(path)) || {};
-        localStorage.setItem("f92_" + path, JSON.stringify({ ...existing, ...data }));
-      }
-    }
-
-    function showAlert(msg, isError = true) {
-      const box = document.getElementById("alert-box");
-      box.textContent = msg;
-      box.className = "alert " + (isError ? "alert-error" : "alert-success");
-      box.classList.remove("hidden");
-      setTimeout(() => box.classList.add("hidden"), 4500);
-    }
-
-    function switchAuthTab(tab) {
-      document.getElementById("login-form").classList.add("hidden");
-      document.getElementById("register-form").classList.add("hidden");
-      document.getElementById("admin-login-form").classList.add("hidden");
-      document.getElementById("tab-login").classList.remove("active");
-      document.getElementById("tab-register").classList.remove("active");
-      document.getElementById("tab-admin").classList.remove("active");
-
-      if (tab === "login") {
-        document.getElementById("login-form").classList.remove("hidden");
-        document.getElementById("tab-login").classList.add("active");
-      } else if (tab === "register") {
-        document.getElementById("register-form").classList.remove("hidden");
-        document.getElementById("tab-register").classList.add("active");
-      } else {
-        document.getElementById("admin-login-form").classList.remove("hidden");
-        document.getElementById("tab-admin").classList.add("active");
-      }
-    }
-
-    function sanitizeKey(phone) {
-      return phone.replace(/[^0-9+]/g, "");
-    }
-
-    async function registerClient(e) {
-      e.preventDefault();
-      const name = document.getElementById("reg-name").value.trim();
-      const code = document.getElementById("reg-code").value;
-      const rawPhone = document.getElementById("reg-phone").value.trim();
-      const pass = document.getElementById("reg-pass").value;
-
-      const fullPhone = sanitizeKey(rawPhone.startsWith("+") ? rawPhone : code + rawPhone);
-      if (fullPhone.length < 8) return showAlert("Tanpri antre yon nimewo telefòn valid ak kòd peyi a.");
-
-      const existing = await dbGet(`users/${fullPhone}`);
-      if (existing) return showAlert("Nimewo telefòn sa a gen yon kont deja!");
-
-      const newUser = {
-        name,
-        phone: fullPhone,
-        password: pass,
-        balance: 0,
-        blocked: false,
-        createdAt: new Date().toLocaleString()
-      };
-
-      await dbSet(`users/${fullPhone}`, newUser);
-      showAlert("Kont ou kreye avèk siksè! Ou ka konekte kounye a.", false);
-      switchAuthTab("login");
-    }
-
-    let currentClientPhone = null;
-
-    async function loginClient(e) {
-      e.preventDefault();
-      const code = document.getElementById("login-code").value;
-      const rawPhone = document.getElementById("login-phone").value.trim();
-      const pass = document.getElementById("login-pass").value;
-
-      const fullPhone = sanitizeKey(rawPhone.startsWith("+") ? rawPhone : (code === "OTHER" ? rawPhone : code + rawPhone));
-      const user = await dbGet(`users/${fullPhone}`);
-
-      if (!user || user.password !== pass) {
-        return showAlert("Nimewo telefòn oswa modpas la pa kòrèk.");
-      }
-      if (user.blocked) {
-        return showAlert("Kont ou bloke. Kontakte Administratè Ronald.");
-      }
-
-      currentClientPhone = fullPhone;
-      sessionStorage.setItem("f92_client", fullPhone);
-      loadClientDashboard();
-    }
-
-    async function loadClientDashboard() {
-      const user = await dbGet(`users/${currentClientPhone}`);
-      if (!user || user.blocked) {
-        logout();
-        return showAlert("Kont sa a pa disponib oswa li bloke.");
-      }
-
-      document.getElementById("auth-section").classList.add("hidden");
-      document.getElementById("admin-dashboard").classList.add("hidden");
-      document.getElementById("client-dashboard").classList.remove("hidden");
-
-      document.getElementById("c-name").textContent = user.name;
-      document.getElementById("c-phone").textContent = user.phone;
-      document.getElementById("c-balance").textContent = Number(user.balance).toFixed(2) + " HTG";
-
-      const allTx = (await dbGet("transactions")) || {};
-      const histDiv = document.getElementById("c-history");
-      histDiv.innerHTML = "";
-
-      const myTx = Object.values(allTx).filter(t => t.from === user.phone || t.to === user.phone).reverse();
-      if (myTx.length === 0) {
-        histDiv.innerHTML = "<p style='color:#94a3b8; font-size:13px;'>Pa gen tranzaksyon ankò.</p>";
-      } else {
-        myTx.forEach(t => {
-          histDiv.innerHTML += `
-            <div class="tx-item">
-              <strong>${t.type}</strong> - ${t.amount} HTG<br>
-              <small style="color:#94a3b8;">${t.detail} • ${t.date}</small>
-            </div>`;
-        });
-      }
-    }
-
-    function showClientAction(action) {
-      document.getElementById("client-transfer-form").classList.add("hidden");
-      document.getElementById("client-withdraw-form").classList.add("hidden");
-      if (action === "transfer") document.getElementById("client-transfer-form").classList.remove("hidden");
-      if (action === "withdraw") document.getElementById("client-withdraw-form").classList.remove("hidden");
-    }
-
-    async function clientTransfer(e) {
-      e.preventDefault();
-      const targetPhone = sanitizeKey(document.getElementById("tr-target-phone").value.trim());
-      const amount = parseFloat(document.getElementById("tr-amount").value);
-
-      if (targetPhone === currentClientPhone) return showAlert("Ou pa ka transfere bay tèt ou.");
-      if (amount <= 0) return showAlert("Montan an dwe plis pase 0.");
-
-      const sender = await dbGet(`users/${currentClientPhone}`);
-      const receiver = await dbGet(`users/${targetPhone}`);
-
-      if (!receiver) return showAlert("Kliyan sa a pa gen kont sou sistèm nan.");
-      if (receiver.blocked) return showAlert("Kont moun w ap voye bay la bloke.");
-      if (sender.balance < amount) return showAlert("Balans ou pa sifi pou fè transfè sa a.");
-
-      await dbPatch(`users/${sender.phone}`, { balance: Number(sender.balance) - amount });
-      await dbPatch(`users/${receiver.phone}`, { balance: Number(receiver.balance) + amount });
-
-      const txId = "TX_" + Date.now();
-      await dbSet(`transactions/${txId}`, {
-        type: "Transfè Kliyan",
-        from: sender.phone,
-        to: receiver.phone,
-        amount,
-        detail: `De ${sender.name} (${sender.phone}) bay ${receiver.name} (${receiver.phone})`,
-        date: new Date().toLocaleString()
-      });
-
-      document.getElementById("client-transfer-form").reset();
-      document.getElementById("client-transfer-form").classList.add("hidden");
-      showAlert("Transfè a fèt avèk siksè!", false);
-      loadClientDashboard();
-    }
-
-    async function clientWithdraw(e) {
-      e.preventDefault();
-      const amount = parseFloat(documen
+      
