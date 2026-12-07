@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sistèm Admin, Kliyan & Tranzaksyon</title>
+  <title>Platfòm Admin, Kliyan & Tranzaksyon</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -44,7 +44,7 @@
     .tab-btn {
       padding: 11px 10px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--card); color: var(--text); font-weight: 600; cursor: pointer;
-      font-size: 0.88rem; transition: 0.15s;
+      font-size: 0.86rem; transition: 0.15s;
     }
     .tab-btn.active { background: var(--primary); color: #052e16; border-color: var(--primary); }
 
@@ -58,7 +58,7 @@
     .card h2 { font-size: 1rem; margin-bottom: 10px; color: var(--accent); }
     .card h3 { font-size: 0.92rem; margin-bottom: 8px; color: var(--text); }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .kpi { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
     .kpi .label { font-size: 0.75rem; color: var(--muted); }
     .kpi .val { font-size: 1.15rem; font-weight: 700; margin-top: 4px; color: var(--primary); }
@@ -91,11 +91,10 @@
       display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
     }
     .pill-ok { background: rgba(34,197,94,0.18); color: #4ade80; }
-    .pill-wait { background: rgba(245,158,11,0.18); color: #fbbf24; }
     .pill-no { background: rgba(239,68,68,0.18); color: #f87171; }
 
     .lock-box {
-      text-align: center; padding: 24px 14px; background: var(--card-2);
+      padding: 18px; background: var(--card-2);
       border: 1px dashed var(--border); border-radius: 10px;
     }
     .toast {
@@ -110,7 +109,7 @@
   <header>
     <div class="brand">
       <h1>PLATFÒM ADMIN & KLIYAN</h1>
-      <p>Sovgad otomatik aktif (localStorage) — Pa gen efase lè paj la rafrechi</p>
+      <p>Sovgad otomatik aktif (localStorage) — Done yo pa efase lè paj la rafrechi</p>
     </div>
     <div class="status-bar">
       <span class="badge" id="saveIndicator">Sovgade ✓</span>
@@ -121,97 +120,160 @@
   </header>
 
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('admin', this)">PAJ ADMIN</button>
+    <button class="tab-btn active" onclick="switchTab('admin', this)">PAJ ADMINISTRATÈ</button>
     <button class="tab-btn" onclick="switchTab('kliyan', this)">PAJ KLIYAN</button>
     <button class="tab-btn" onclick="switchTab('otorize', this)">KLIYAN OTORIZE</button>
     <button class="tab-btn" onclick="switchTab('tranzaksyon', this)">TRANSFÈ / RETRÈ / DEPO</button>
   </div>
 
-  <!-- 1. PAJ ADMIN -->
+  <!-- 1. PAJ ADMINISTRATÈ (PWOTEJE AK KÒD PIN / MODPAS) -->
   <section id="panel-admin" class="panel active">
-    <div class="kpi-grid">
-      <div class="kpi"><div class="label">Total Kliyan</div><div class="val" id="kpiClients">0</div></div>
-      <div class="kpi"><div class="label">Kliyan Otorize</div><div class="val" id="kpiAuth">0</div></div>
-      <div class="kpi"><div class="label">Total Balans</div><div class="val" id="kpiBalance">0.00</div></div>
-      <div class="kpi"><div class="label">Total Tipwen</div><div class="val" id="kpiPoints">0</div></div>
+    <div id="adminLockScreen" class="card">
+      <h2>Aksè Administratè Prive</h2>
+      <p style="color:var(--muted); font-size:0.86rem; margin-bottom:10px;">
+        Paj sa a pa lib. Antre modpas / kòd administratè a pou jere kliyan, otorizasyon ak tipwen.
+      </p>
+      <label>Modpas Administratè</label>
+      <input type="password" id="adminPinInput" placeholder="Antre modpas admin..." style="max-width:280px;" />
+      <div class="row-actions">
+        <button class="btn-primary" onclick="unlockAdmin()">Debloke Paj Admin</button>
+      </div>
     </div>
 
-    <div class="grid">
-      <div class="card">
-        <h2>Ajoute / Mete Kliyan an Otorizasyon</h2>
-        <label>Non Kliyan</label>
-        <input type="text" id="newClientName" placeholder="Ex: Ronald" />
+    <div id="adminDashboard" style="display:none;">
+      <div class="row-actions" style="margin-top:0; margin-bottom:12px; justify-content:space-between;">
+        <span class="badge">Mòd Administratè Aktif</span>
+        <button class="btn-warn" onclick="lockAdmin()">Fèmen Sesyon Admin</button>
+      </div>
 
-        <label>Kòd / ID Kliyan</label>
-        <input type="text" id="newClientId" placeholder="Ex: 809419" />
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Total Kliyan</div><div class="val" id="kpiClients">0</div></div>
+        <div class="kpi"><div class="label">Kliyan Otorize</div><div class="val" id="kpiAuth">0</div></div>
+        <div class="kpi"><div class="label">Total Balans</div><div class="val" id="kpiBalance">0.00</div></div>
+        <div class="kpi"><div class="label">Total Tipwen</div><div class="val" id="kpiPoints">0</div></div>
+      </div>
 
-        <label>Balans Inisyal</label>
-        <input type="number" id="newClientBal" value="0" step="0.01" />
+      <div class="grid">
+        <div class="card">
+          <h2>Ajoute / Mete Kliyan an Otorizasyon</h2>
+          <label>Non Kliyan</label>
+          <input type="text" id="adminClientName" placeholder="Ex: Ronald" />
 
-        <label>Tipwen Inisyal</label>
-        <input type="number" id="newClientPts" value="10" step="1" />
+          <label>ID / Kòd Kliyan</label>
+          <input type="text" id="adminClientId" placeholder="Ex: 809419" />
 
-        <label>Estati Otorizasyon</label>
-        <select id="newClientAuth">
-          <option value="true">Otorize (Gen aksè Paj Kliyan Otorize)</option>
-          <option value="false">Pa Otorize</option>
-        </select>
+          <label>Modpas / PIN Kliyan</label>
+          <input type="text" id="adminClientPin" value="1234" />
 
-        <div class="row-actions">
-          <button class="btn-primary" onclick="addClient()">Anrejistre Kliyan</button>
+          <label>Balans</label>
+          <input type="number" id="adminClientBal" value="0" step="0.01" />
+
+          <label>Tipwen</label>
+          <input type="number" id="adminClientPts" value="10" step="1" />
+
+          <label>Otorizasyon</label>
+          <select id="adminClientAuth">
+            <option value="true">Otorize</option>
+            <option value="false">Pa Otorize</option>
+          </select>
+
+          <div class="row-actions">
+            <button class="btn-primary" onclick="adminSaveClient()">Anrejistre / Mete Ajou</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Tipwen & Sekirite Admin</h2>
+          <label>Chwazi Kliyan pou Tipwen</label>
+          <select id="tipwenClientSelect"></select>
+
+          <label>Kantite Tipwen</label>
+          <input type="number" id="tipwenAmount" value="5" step="1" min="1" />
+
+          <label>Nòt Tipwen</label>
+          <input type="text" id="tipwenNote" placeholder="Ex: Bonis, rekonpans..." />
+
+          <div class="row-actions">
+            <button class="btn-primary" onclick="adjustTipwen(1)">+ Bay Tipwen</button>
+            <button class="btn-warn" onclick="adjustTipwen(-1)">- Retire Tipwen</button>
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;" />
+
+          <h3>Chanje Modpas Administratè</h3>
+          <label>Nouvo Modpas Admin</label>
+          <input type="password" id="newAdminPin" placeholder="Nouvo modpas..." />
+          <div class="row-actions">
+            <button class="btn-accent" onclick="changeAdminPin()">Sove Nouvo Modpas</button>
+          </div>
         </div>
       </div>
 
       <div class="card">
-        <h2>Tipwen Rapid (Ajoute / Retire Pwen)</h2>
-        <label>Chwazi Kliyan</label>
-        <select id="tipwenClientSelect"></select>
-
-        <label>Kantite Tipwen</label>
-        <input type="number" id="tipwenAmount" value="5" step="1" />
-
-        <label>Nòt / Rezon Tipwen</label>
-        <input type="text" id="tipwenNote" placeholder="Ex: Bonis fidelite, tranzaksyon rapid..." />
-
-        <div class="row-actions">
-          <button class="btn-primary" onclick="adjustTipwen(1)">+ Bay Tipwen</button>
-          <button class="btn-warn" onclick="adjustTipwen(-1)">- Retire Tipwen</button>
+        <h2>Lis Tout Kliyan</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Non</th>
+                <th>PIN</th>
+                <th>Balans</th>
+                <th>Tipwen</th>
+                <th>Otorizasyon</th>
+                <th>Aksyon</th>
+              </tr>
+            </thead>
+            <tbody id="adminClientsTable"></tbody>
+          </table>
         </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Lis Tout Kliyan & Kontwòl Otorizasyon</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Non</th>
-              <th>Balans</th>
-              <th>Tipwen</th>
-              <th>Otorizasyon</th>
-              <th>Aksyon</th>
-            </tr>
-          </thead>
-          <tbody id="adminClientsTable"></tbody>
-        </table>
       </div>
     </div>
   </section>
 
-  <!-- 2. PAJ KLIYAN -->
+  <!-- 2. PAJ KLIYAN (KREYE KONT + KONEKTE) -->
   <section id="panel-kliyan" class="panel">
-    <div class="card">
-      <h2>Espas Kliyan</h2>
-      <label>Chwazi Kont Kliyan pou Gade</label>
-      <select id="kliyanViewSelect" onchange="renderKliyanView()"></select>
+    <div class="grid">
+      <div class="card">
+        <h2>Kreye Kont Kliyan</h2>
+        <p style="color:var(--muted); font-size:0.82rem; margin-bottom:8px;">
+          Chak nouvo kliyan ka kreye kont pa l isit la epi konekte ak ID ak PIN li.
+        </p>
 
-      <div class="kpi-grid" style="margin-top:14px;">
-        <div class="kpi"><div class="label">Balans Mwen</div><div class="val" id="kBal">0.00</div></div>
-        <div class="kpi"><div class="label">Tipwen Mwen</div><div class="val" id="kPts">0</div></div>
-        <div class="kpi"><div class="label">Estati Kont</div><div class="val" id="kAuthStatus">-</div></div>
+        <label>Non Konplè</label>
+        <input type="text" id="regName" placeholder="Ex: Marie Claire" />
+
+        <label>ID / Kòd Kliyan (Inik)</label>
+        <input type="text" id="regId" placeholder="Ex: 901234" />
+
+        <label>Kreye Modpas / PIN</label>
+        <input type="password" id="regPin" placeholder="Ex: 4321" />
+
+        <div class="row-actions">
+          <button class="btn-primary" onclick="registerClient()">Kreye Kont Mwen</button>
+        </div>
       </div>
+
+      <div class="card">
+        <h2>Konekte Sou Kont Kliyan</h2>
+        <label>ID Kliyan</label>
+        <input type="text" id="loginClientId" placeholder="Ex: 809419" />
+
+        <label>Modpas / PIN</label>
+        <input type="password" id="loginClientPin" placeholder="Antre PIN kliyan an..." />
+
+        <div class="row-actions">
+          <button class="btn-accent" onclick="loginClient()">Konekte</button>
+          <button class="btn-ghost" onclick="logoutClient()">Dekonekte</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="clientLoggedBox">
+      <h2>Espas Kont Kliyan</h2>
+      <p style="color:var(--muted); font-size:0.86rem;">
+        Konekte ak kont ou (oswa itilize ID <strong>809419</strong> / PIN <strong>1234</strong> pou Ronald) pou wè balans ak tipwen ou.
+      </p>
     </div>
   </section>
 
@@ -220,17 +282,202 @@
     <div class="card">
       <h2>Paj Kliyan Otorize</h2>
       <p style="color:var(--muted); font-size:0.85rem; margin-bottom:12px;">
-        Sèlman kliyan ke Admin nan make kòm <strong>Otorize</strong> ka itilize zòn VIP / opsyon espesyal sa a.
+        Sèlman kliyan ke Administratè a make kòm <strong>Otorize</strong> ka antre nan espas sa a.
       </p>
 
-      <label>Antre ID Kliyan Otorize (Ex: 809419)</label>
-      <div class="row-actions" style="margin-top:4px; margin-bottom:14px;">
-        <input type="text" id="authCheckId" placeholder="Mete ID kliyan an..." style="max-width:260px;" />
-        <button class="btn-accent" onclick="checkAuthorizedAccess()">Verifye Aksè</button>
+      <label>ID Kliyan</label>
+      <input type="text" id="authCheckId" placeholder="Ex: 809419" style="max-width:260px;" />
+
+      <label>PIN Kliyan</label>
+      <input type="password" id="authCheckPin" placeholder="PIN kliyan..." style="max-width:260px;" />
+
+      <div class="row-actions">
+        <button class="btn-accent" onclick="checkAuthorizedAccess()">Verifye Aksè Otorize</button>
       </div>
 
-      <div id="authGateContent" class="lock-box">
-        <p style="color:var(--warn); font-weight:600;">Zòn bloke — Mete yon ID kliyan otorize pou debloke.</p>
-  </div>
+      <div id="authGateContent" class="lock-box" style="margin-top:14px;">
+        <p style="color:var(--warn); font-weight:600;">Espas otorize bloke — Mete ID ak PIN yon kliyan otorize.</p>
+      </div>
+    </div>
+  </section>
 
-      
+  <!-- 4. TRANSFÈ / RETRÈ / DEPO -->
+  <section id="panel-tranzaksyon" class="panel">
+    <div class="grid">
+      <div class="card">
+        <h2>Fè Tranzaksyon (Depo / Retrè / Transfè)</h2>
+
+        <label>Kalite Tranzaksyon</label>
+        <select id="txType" onchange="toggleTransferTarget()">
+          <option value="Depo">Depo</option>
+          <option value="Retrè">Retrè</option>
+          <option value="Transfè">Transfè</option>
+        </select>
+
+        <label id="txSourceLabel">Kliyan</label>
+        <select id="txFromClient"></select>
+
+        <div id="txTargetBox" style="display:none;">
+          <label>Kliyan k ap Resevwa (pou Transfè)</label>
+          <select id="txToClient"></select>
+        </div>
+
+        <label>Montan</label>
+        <input type="number" id="txAmount" placeholder="0.00" step="0.01" min="0.01" />
+
+        <label>Referans / Kòmantè</label>
+        <input type="text" id="txRef" placeholder="Ex: NatCash, depo, transfè..." />
+
+        <div class="row-actions">
+          <button class="btn-primary" onclick="submitTransaction()">Validate Tranzaksyon</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Rezime Tranzaksyon</h2>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="label">Total Depo</div><div class="val" id="sumDepo">0.00</div></div>
+          <div class="kpi"><div class="label">Total Retrè</div><div class="val" id="sumRetre">0.00</div></div>
+          <div class="kpi"><div class="label">Total Transfè</div><div class="val" id="sumTransfe">0.00</div></div>
+        </div>
+        <p style="font-size:0.8rem; color:var(--muted);">
+          Tout operasyon yo sove otomatikman nan <code>localStorage</code>. Ou ka ekspòte fichye <code>.json</code> nenpòt lè pou konsève yon kopi.
+        </p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Jounal Tranzaksyon</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Dat / Lè</th>
+              <th>Tip</th>
+              <th>De / Kliyan</th>
+              <th>Vè</th>
+              <th>Montan</th>
+              <th>Ref</th>
+            </tr>
+          </thead>
+          <tbody id="txHistoryTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "francky_platform_state_v3";
+    let adminUnlocked = false;
+    let loggedInClientId = null;
+
+    const defaultState = {
+      adminPin: "admin123",
+      clients: [
+        { id: "809419", name: "Ronald", pin: "1234", balance: 0, points: 10, authorized: true }
+      ],
+      transactions: []
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        const clients = Array.isArray(parsed.clients) && parsed.clients.length
+          ? parsed.clients
+          : structuredClone(defaultState.clients);
+        if (!clients.some(c => String(c.id).toLowerCase() === "809419")) {
+          clients.unshift({ id: "809419", name: "Ronald", pin: "1234", balance: 0, points: 10, authorized: true });
+        }
+        return {
+          adminPin: parsed.adminPin || "admin123",
+          clients,
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState(msg = "Sovgade ✓") {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const ind = document.getElementById("saveIndicator");
+      ind.textContent = msg + " (" + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + ")";
+      renderAll();
+    }
+
+    function showToast(message) {
+      const t = document.getElementById("toast");
+      t.textContent = message;
+      t.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2400);
+    }
+
+    function switchTab(tabName, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("panel-" + tabName).classList.add("active");
+      if (btn) btn.classList.add("active");
+    }
+
+    // ADMIN AUTH
+    function unlockAdmin() {
+      const pin = document.getElementById("adminPinInput").value;
+      if (pin === state.adminPin) {
+        adminUnlocked = true;
+        document.getElementById("adminPinInput").value = "";
+        updateAdminVisibility();
+        showToast("Paj Administratè debloke!");
+      } else {
+        showToast("Modpas Administratè pa kòrèk.");
+      }
+    }
+
+    function lockAdmin() {
+      adminUnlocked = false;
+      updateAdminVisibility();
+      showToast("Sesyon Administratè fèmen.");
+    }
+
+    function changeAdminPin() {
+      const nextPin = document.getElementById("newAdminPin").value.trim();
+      if (nextPin.length < 4) {
+        showToast("Modpas admin dwe gen omwen 4 karaktè.");
+        return;
+      }
+      state.adminPin = nextPin;
+      document.getElementById("newAdminPin").value = "";
+      saveState("Modpas admin sove ✓");
+      showToast("Nouvo modpas administratè anrejistre!");
+    }
+
+    function updateAdminVisibility() {
+      document.getElementById("adminLockScreen").style.display = adminUnlocked ? "none" : "block";
+      document.getElementById("adminDashboard").style.display = adminUnlocked ? "block" : "none";
+    }
+
+    // ADMIN CLIENT CRUD
+    function adminSaveClient() {
+      const id = document.getElementById("adminClientId").value.trim();
+      const name = document.getElementById("adminClientName").value.trim();
+      const pin = document.getElementById("adminClientPin").value.trim() || "1234";
+      const balance = parseFloat(document.getElementById("adminClientBal").value) || 0;
+      const points = parseInt(document.getElementById("adminClientPts").value, 10) || 0;
+      const authorized = document.getElementById("adminClientAuth").value === "true";
+
+      if (!id || !name) {
+        showToast("Mete ID ak Non kliyan an.");
+        return;
+      }
+
+      const idx = state.clients.findIndex(c => c.id.toLowerCase() === id.toLowerCase());
+      if (idx >= 0) {
+        state.clients[idx] = { id, name,
+
+                              
